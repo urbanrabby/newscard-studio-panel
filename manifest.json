@@ -1,0 +1,17 @@
+{
+  "name": "NewsCard Studio — অটো নিউজ কার্ড প্যানেল",
+  "short_name": "NewsCard Studio",
+  "description": "যেকোনো Facebook নিউজ পেজের জন্য সার্ভার-ছাড়া অটো নিউজ কার্ড সেটআপ উইজার্ড ও কন্ট্রোল প্যানেল",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0e0c10",
+  "theme_color": "#7f0000",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

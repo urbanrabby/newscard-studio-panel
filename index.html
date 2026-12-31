@@ -1,0 +1,2798 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7f0000">
+<title>NewsCard Studio — অটো নিউজ কার্ড প্যানেল</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0d0b0f;
+  --surface:#171319;
+  --surface2:#221b24;
+  --line:#372b3a;
+  --fg:#f7f3f5;
+  --mute:#b2a4b6;
+  --red:#ff1744;
+  --maroon:#7f0000;
+  --gold:#ffe45c;
+  --green:#22c55e;
+  --warn:#f59e0b;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:"Hind Siliguri",system-ui,sans-serif;min-height:100vh}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:var(--fg)}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(180deg,rgba(127,0,0,.96),rgba(23,19,25,.97));
+  backdrop-filter:blur(10px);
+  border-bottom:2px solid var(--gold);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,228,92,.45);flex-shrink:0}
+.brand h1{font-size:1.1rem;margin:0;line-height:1.15;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{color:var(--gold);font-size:.75rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{
+  background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);
+  padding:7px 12px;border-radius:10px;font-size:.84rem;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;
+}
+.hbtn:active{transform:scale(.96)}
+
+/* Container */
+main{max-width:760px;margin:0 auto;padding:16px 14px 96px}
+
+/* Cards & Boxes */
+.box{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;margin-bottom:14px;
+}
+.box h2{font-size:1.04rem;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.box p{margin:0 0 10px;color:var(--mute);font-size:.9rem;line-height:1.52}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:99px;font-size:.76rem;font-weight:700;
+  background:var(--surface2);border:1px solid var(--line);color:var(--fg);
+}
+.pill.ok{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:#86efac}
+.pill.bad{background:rgba(255,23,68,.18);border-color:rgba(255,23,68,.55);color:#fda4af}
+.pill.warn{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.5);color:#fcd34d}
+.pill.gold{background:rgba(255,228,92,.14);border-color:rgba(255,228,92,.5);color:var(--gold)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 16px;border-radius:12px;font-weight:700;font-size:.94rem;
+  border:1px solid transparent;transition:transform .1s,filter .15s;width:100%;text-align:center;
+}
+.btn:active{transform:scale(.97)}
+.btn.red{background:var(--red);color:#fff}
+.btn.maroon{background:var(--maroon);border-color:var(--red);color:#fff}
+.btn.green{background:#16a34a;color:#fff}
+.btn.ghost{background:var(--surface2);border-color:var(--line);color:var(--fg)}
+.btn.gold{background:var(--gold);color:#1a0d0e}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* Inputs */
+label.field{display:block;margin-bottom:12px}
+label.field>span{display:block;font-size:.85rem;font-weight:600;margin-bottom:5px;color:#eadfed}
+.input-pw{position:relative;display:flex;align-items:center}
+.input-pw input{padding-right:46px}
+.pw-eye{
+  position:absolute;right:6px;padding:6px 8px;border-radius:8px;
+  color:var(--mute);font-size:.95rem;
+}
+input[type=text],input[type=password],input[type=number],input[type=tel],select,textarea{
+  width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px;font-size:.94rem;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+
+/* Wizard Stepper */
+.wz-hero{
+  background:linear-gradient(135deg,rgba(127,0,0,.42),rgba(23,19,25,.95));
+  border:1px solid rgba(255,228,92,.48);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;
+}
+.wz-hero h2{margin:0 0 6px;font-size:1.18rem;color:#fff}
+.wz-hero p{margin:0;color:#dfd2e3;font-size:.88rem;line-height:1.48}
+.wz-sec-badge{
+  display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+  background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.42);
+  color:#86efac;border-radius:99px;padding:4px 11px;font-size:.77rem;font-weight:600;
+}
+.stepper{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px;
+}
+.st-item{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:8px 4px;text-align:center;font-size:.72rem;font-weight:600;color:var(--mute);
+  transition:all .15s;
+}
+.st-item .st-num{
+  width:24px;height:24px;border-radius:50%;margin:0 auto 4px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surface2);color:var(--mute);font-weight:700;font-size:.78rem;
+}
+.st-item.active{border-color:var(--gold);color:var(--gold);background:rgba(127,0,0,.35)}
+.st-item.active .st-num{background:var(--gold);color:#1a0d0e}
+.st-item.done{border-color:rgba(34,197,94,.5);color:#86efac}
+.st-item.done .st-num{background:#16a34a;color:#fff}
+
+.info-box{
+  background:rgba(255,228,92,.06);border:1px dashed rgba(255,228,92,.4);
+  border-radius:12px;padding:11px 13px;margin-bottom:12px;font-size:.83rem;line-height:1.58;color:#eadfed;
+}
+.info-box.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.45);color:#fde68a}
+.info-box.ok{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.45);color:#bbf7d0}
+.info-box code,.steps code{background:var(--surface2);padding:1px 6px;border-radius:6px;color:var(--gold);font-size:.8rem}
+details.guide{
+  background:var(--bg);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;margin-bottom:12px;
+}
+details.guide summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--gold);outline:none}
+details.guide[open] summary{margin-bottom:8px}
+.steps{margin:6px 0 6px;padding-left:19px;color:#dfd4e2;font-size:.85rem;line-height:1.68}
+
+.gh-user-chip{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);
+  border-radius:12px;padding:9px 12px;margin-bottom:12px;
+}
+.gh-user-chip img{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+
+/* Setup checklist */
+.ck-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ck-row{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--bg);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;font-size:.87rem;
+}
+.ck-row .ck-ico{font-size:1.1rem;line-height:1.25;flex-shrink:0}
+.ck-row .ck-txt{flex:1;min-width:0}
+.ck-row .ck-txt b{display:block;font-size:.89rem}
+.ck-row .ck-txt small{display:block;color:var(--mute);font-size:.78rem;line-height:1.4;word-break:break-word}
+.ck-row.run{border-color:var(--gold)}
+.ck-row.ok{border-color:rgba(34,197,94,.5)}
+.ck-row.warn{border-color:rgba(245,158,11,.5)}
+.ck-row.err{border-color:rgba(255,23,68,.65);background:rgba(255,23,68,.08)}
+
+.wz-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.wz-sum{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:.82rem}
+.wz-sum small{display:block;color:var(--mute);font-size:.74rem}
+.wz-sum b{display:block;margin-top:2px;word-break:break-word}
+
+/* Issue preview card */
+.news-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:16px;
+}
+.news-img-wrap{
+  background:#080609;display:flex;align-items:center;justify-content:center;
+  min-height:220px;position:relative;border-bottom:2px solid var(--gold);
+}
+.news-img-wrap img{width:100%;display:block;max-height:540px;object-fit:contain}
+.news-img-loading{color:var(--mute);font-size:.9rem;padding:40px 16px;text-align:center}
+.news-body{padding:14px}
+.news-title{font-size:1.06rem;font-weight:700;margin:0 0 8px;line-height:1.38}
+.news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:.82rem;color:var(--mute)}
+.news-cap{
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:.84rem;white-space:pre-wrap;color:#e0d4e3;
+  max-height:130px;overflow:auto;margin-bottom:12px;line-height:1.45;
+}
+
+/* Ratio / Mode Selector Pills */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg button{
+  padding:10px 8px;border-radius:11px;background:var(--surface2);
+  border:1.5px solid var(--line);font-weight:600;font-size:.85rem;line-height:1.25;
+}
+.seg button.active{
+  background:rgba(127,0,0,.6);border-color:var(--gold);color:var(--gold);
+}
+
+/* Color Swatches */
+.swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.swatch{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;
+  background:var(--surface2);border:1.5px solid var(--line);font-weight:600;font-size:.85rem;text-align:left;
+}
+.swatch.active{border-color:var(--gold);background:rgba(255,228,92,.09)}
+.sw-dot{
+  width:28px;height:28px;border-radius:8px;flex-shrink:0;border:1px solid rgba(255,255,255,.25);
+}
+
+/* Switch toggle */
+.src-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.src-item:last-child{border-bottom:0}
+.src-info b{display:block;font-size:.93rem}
+.src-info small{color:var(--mute);font-size:.77rem}
+.toggle{
+  position:relative;width:46px;height:26px;border-radius:99px;
+  background:#3b2f40;flex-shrink:0;transition:background .15s;
+}
+.toggle::after{
+  content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;transition:transform .15s;
+}
+.toggle.on{background:#16a34a}
+.toggle.on::after{transform:translateX(20px)}
+
+/* Run list */
+.run-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.89rem;
+}
+.run-item:last-child{border-bottom:0}
+.run-item small{color:var(--mute);display:block;font-size:.77rem}
+
+/* Status grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{
+  background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;
+}
+.stat small{color:var(--mute);font-size:.77rem;display:block;margin-bottom:4px}
+.stat b{font-size:1.06rem;display:block}
+
+/* Feed list */
+.feed-item{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;
+}
+.feed-thumb{
+  width:86px;height:86px;border-radius:10px;object-fit:cover;flex-shrink:0;
+  background:var(--surface2);border:1px solid var(--line);
+}
+.feed-thumb.empty{
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--gold);
+  background:radial-gradient(circle,#7f0000,#180506);
+}
+.feed-info{flex:1;min-width:0}
+.feed-info h3{margin:0 0 5px;font-size:.95rem;line-height:1.34;font-weight:700}
+.feed-info p{margin:0 0 7px;font-size:.81rem;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feed-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.feed-btn{
+  padding:6px 12px;border-radius:9px;font-size:.82rem;font-weight:700;
+  background:var(--maroon);border:1px solid var(--red);color:#fff;
+}
+.feed-btn.del{
+  background:rgba(255,23,68,.16);border-color:rgba(255,23,68,.45);color:#fda4af;
+}
+.feed-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Long-press Native Selection Mode */
+.news-card,.feed-item{
+  position:relative;transition:transform .12s,border-color .15s,background .15s,box-shadow .15s;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.news-card.selected,.feed-item.selected{
+  border-color:var(--gold)!important;
+  background:linear-gradient(180deg,rgba(127,0,0,.34),var(--surface))!important;
+  box-shadow:0 0 0 2px rgba(255,228,92,.48),0 10px 26px rgba(0,0,0,.45);
+  transform:scale(.986);
+}
+.sel-tick{
+  position:absolute;top:10px;left:10px;z-index:8;
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(13,11,15,.85);border:2px solid rgba(255,255,255,.72);
+  color:transparent;display:none;align-items:center;justify-content:center;
+  font-size:.95rem;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.55);
+  transition:background .15s,border-color .15s,color .15s,transform .15s;
+}
+body.sel-mode .sel-tick{display:flex}
+.selected .sel-tick{
+  background:var(--gold);border-color:#fff;color:#1a0d0e;transform:scale(1.08);
+}
+body.sel-mode .news-card button,body.sel-mode .news-card a,
+body.sel-mode .feed-item button,body.sel-mode .feed-item a{
+  pointer-events:none;opacity:.42;
+}
+#selFloatBar{
+  position:fixed;left:12px;right:12px;bottom:76px;z-index:45;
+  max-width:720px;margin:0 auto;
+  background:linear-gradient(135deg,#2a080c,#171319);
+  border:1.5px solid var(--gold);border-radius:18px;
+  padding:10px 12px;display:flex;align-items:center;gap:8px;
+  box-shadow:0 12px 36px rgba(0,0,0,.74);
+  transform:translateY(140%);opacity:0;pointer-events:none;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .2s;
+}
+#selFloatBar.show{transform:translateY(0);opacity:1;pointer-events:auto}
+#selFloatBar .sf-count{flex:1;font-weight:700;font-size:.95rem;color:var(--gold);white-space:nowrap}
+#selFloatBar .sf-btn{
+  padding:8px 13px;border-radius:11px;font-weight:700;font-size:.84rem;
+  background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.16);
+  white-space:nowrap;
+}
+#selFloatBar .sf-btn.del{background:var(--red);border-color:#ff5252;color:#fff}
+#selFloatBar .sf-btn:disabled{opacity:.45}
+
+.site-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.site-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:5px 10px;border-radius:99px;font-size:.77rem;font-weight:600;
+  background:var(--surface2);border:1px solid var(--line);color:#f3eaf6;
+}
+.site-chip:hover,.site-chip:active{border-color:var(--gold);color:var(--gold);text-decoration:none}
+
+/* Bottom nav */
+nav.bottom{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:rgba(20,16,22,.97);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 4px max(8px,env(safe-area-inset-bottom));
+}
+nav.bottom button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 4px;border-radius:10px;color:var(--mute);font-size:.73rem;font-weight:600;
+  position:relative;
+}
+nav.bottom button .ico{font-size:1.25rem;line-height:1}
+nav.bottom button.active{color:var(--gold);background:rgba(127,0,0,.35)}
+nav.bottom .badge{
+  position:absolute;top:2px;right:calc(50% - 22px);
+  background:var(--red);color:#fff;font-size:.66rem;font-weight:700;
+  min-width:17px;height:17px;border-radius:99px;padding:0 5px;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);
+  background:#1f1622;border:1px solid var(--gold);color:#fff;
+  padding:10px 18px;border-radius:99px;font-size:.87rem;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;
+  max-width:92vw;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.6);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.empty{text-align:center;padding:34px 16px;color:var(--mute)}
+.empty .big{font-size:2.4rem;margin-bottom:6px}
+.hide{display:none!important}
+.logo-prev{max-height:70px;border-radius:8px;background:#fff;padding:6px;margin-bottom:8px;display:block}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.84);
+  backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;
+}
+.modal{
+  background:var(--surface);border:1px solid var(--gold);border-radius:20px 20px 0 0;
+  width:100%;max-width:680px;max-height:92vh;overflow:auto;padding:16px 16px 24px;
+}
+@media(min-width:680px){.modal-bg{align-items:center;padding:16px}.modal{border-radius:20px}}
+.modal h2{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;font-size:1.04rem}
+.crop-stage{
+  position:relative;background:#080609;border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;margin-bottom:12px;display:flex;align-items:center;justify-content:center;min-height:180px;
+}
+.crop-stage canvas{max-width:100%;max-height:300px;display:block}
+.slider-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:12px}
+.slider-row label{display:flex;justify-content:space-between;font-size:.82rem;color:#eadfed;margin-bottom:2px}
+.slider-row input[type=range]{width:100%;accent-color:var(--red)}
+.quick-crops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.quick-crops button{
+  background:var(--surface2);border:1px solid var(--line);border-radius:9px;
+  padding:6px 4px;font-size:.75rem;font-weight:600;color:#eadfed;
+}
+.quick-crops button:active{border-color:var(--gold)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="./icon.svg" alt="NewsCard Studio">
+    <div style="min-width:0">
+      <h1 id="hdrTitle">NewsCard Studio</h1>
+      <small id="subStatus">১-ক্লিক সেটআপ উইজার্ড</small>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="hbtn hide" id="btnBackPanel" onclick="exitWizardToPanel()">← প্যানেল</button>
+    <button class="hbtn hide" id="btnRefresh" onclick="refreshAll()">↻ রিফ্রেশ</button>
+  </div>
+</header>
+
+<main>
+  <!-- 5-STEP GUIDED SETUP WIZARD -->
+  <section id="viewWizard" class="hide">
+    <div class="wz-hero">
+      <h2>🧙 NewsCard Studio — ১-ক্লিক সেটআপ</h2>
+      <p>নিজের Facebook নিউজ পেজের জন্য সার্ভার-ছাড়া অটো নিউজ কার্ড বট সেটআপ করুন (৳০/মাস)। মাত্র ৫ মিনিটে আপনার নিজস্ব Private GitHub রিপো তৈরি হয়ে সব কানেক্ট হয়ে যাবে।</p>
+      <div class="wz-sec-badge">🔒 জিরো-সার্ভার সুরক্ষা: সব টোকেন আপনার ব্রাউজারে libsodium দিয়ে এনক্রিপ্ট হয়ে সরাসরি আপনার GitHub-এ সেভ হয়</div>
+    </div>
+
+    <div class="stepper" id="wzStepper">
+      <div class="st-item active" data-step="1"><div class="st-num">১</div>GitHub</div>
+      <div class="st-item" data-step="2"><div class="st-num">২</div>Facebook</div>
+      <div class="st-item" data-step="3"><div class="st-num">৩</div>AI/TG</div>
+      <div class="st-item" data-step="4"><div class="st-num">৪</div>ব্র্যান্ড</div>
+      <div class="st-item" data-step="5"><div class="st-num">৫</div>সেটআপ</div>
+    </div>
+
+    <!-- STEP 1: GITHUB -->
+    <div class="box" id="wzStep1">
+      <h2><span>১️⃣ GitHub কানেক্ট ও রিপো সেটআপ</span><span class="pill gold">বাধ্যতামূলক</span></h2>
+      <p>আপনার GitHub অ্যাকাউন্টে একটি Private রিপো তৈরি হবে যেখানে নিউজ কার্ড বটটি সম্পূর্ণ ফ্রিতে চলবে।</p>
+
+      <details class="guide" open>
+        <summary>🔑 GitHub Token কীভাবে তৈরি করবেন? (১ মিনিট)</summary>
+        <div style="margin-bottom:8px">
+          <b>সবচেয়ে সহজ — Classic Token (রেকমেন্ডেড):</b>
+          <ol class="steps">
+            <li><a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=NewsCard+Studio" target="_blank" rel="noopener"><b>এখানে ক্লিক করে Classic Token পেজ খুলুন ↗</b></a></li>
+            <li><code>repo</code> এবং <code>workflow</code> টিক দেওয়া আছে কি না দেখে নিচে <b>Generate token</b> চাপুন।</li>
+            <li>টোকেনটি (<code>ghp_...</code>) কপি করে নিচে পেস্ট করুন।</li>
+          </ol>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:8px">
+          <b>বিকল্প — Fine-grained Token (উন্নত):</b>
+          <ol class="steps">
+            <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained Token তৈরি করুন ↗</a></li>
+            <li>Repository access: <code>All repositories</code> (নতুন রিপো তৈরির জন্য) অথবা শুধু আপনার রিপো।</li>
+            <li>Repository permissions এ <code>Read and write</code> দিন:<br>
+              <code>Administration</code> · <code>Actions</code> · <code>Contents</code> · <code>Issues</code> · <code>Secrets</code> · <code>Variables</code></li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="info-box warn">⚠️ নিরাপত্তা টিপ: কখনোই আপনার GitHub Token বা Facebook Token কারো চ্যাটে বা স্ক্রিনশটে শেয়ার করবেন না।</div>
+
+      <label class="field">
+        <span>GitHub Personal Access Token</span>
+        <div class="input-pw">
+          <input type="password" id="wzGhToken" placeholder="ghp_... অথবা github_pat_...">
+          <button type="button" class="pw-eye" onclick="togglePw('wzGhToken',this)" title="দেখুন/লুকান">👁️</button>
+        </div>
+      </label>
+
+      <button type="button" class="btn ghost" id="btnVerifyGh" style="margin-bottom:12px" onclick="wzVerifyGitHub()">🔍 GitHub টোকেন যাচাই করুন</button>
+      <div id="wzGhUser" class="gh-user-chip hide"></div>
+
+      <label class="field">
+        <span>রিপো কীভাবে সেটআপ করবেন?</span>
+        <div class="seg two">
+          <button type="button" id="wzModeNew" class="active" onclick="wzSetRepoMode('new')">🚀 নতুন Private রিপো<br><small style="color:var(--mute)">Template থেকে অটো তৈরি</small></button>
+          <button type="button" id="wzModeExist" onclick="wzSetRepoMode('existing')">🔗 আগের রিপো কানেক্ট<br><small style="color:var(--mute)">owner/repo আছে</small></button>
+        </div>
+      </label>
+
+      <div id="wzNewRepoWrap">
+        <label class="field">
+          <span>নতুন রিপোর নাম (ইংরেজি অক্ষর, সংখ্যা, - ব্যবহার করুন)</span>
+          <input type="text" id="wzNewRepoName" value="my-news-card-bot" placeholder="my-news-card-bot">
+        </label>
+        <p style="font-size:.78rem;margin-top:-6px">টেমপ্লেট: <code style="color:var(--gold)">urbanrabby/newscard-studio-bot</code> থেকে আপনার নিজের অ্যাকাউন্টে <b>Private</b> রিপো তৈরি হবে।</p>
+      </div>
+
+      <div id="wzExistRepoWrap" class="hide">
+        <label class="field">
+          <span>বিদ্যমান রিপো (owner/repo)</span>
+          <input type="text" id="wzExistRepo" placeholder="username/my-news-card-bot">
+        </label>
+      </div>
+
+      <button type="button" class="btn red" onclick="wzNext(1)">পরবর্তী: Facebook পেজ →</button>
+    </div>
+
+    <!-- STEP 2: FACEBOOK -->
+    <div class="box hide" id="wzStep2">
+      <h2><span>২️⃣ Facebook পেজ কানেক্ট</span><span class="pill gold" id="wzFbPill">বাধ্যতামূলক</span></h2>
+      <p>আপনার Facebook পেজে অটো কার্ড পোস্ট করার জন্য Meta Developer থেকে <b>Page ID</b> ও লম্বা মেয়াদের <b>Page Token</b> সংগ্রহ করুন।</p>
+
+      <details class="guide" open>
+        <summary>📘 Meta Developer থেকে Page ID ও Token বের করার সহজ নিয়ম</summary>
+        <ol class="steps">
+          <li><a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">Meta for Developers ↗</a>-এ গিয়ে <b>Create App</b> → Use case: <code>Other</code> → Type: <code>Business</code> দিয়ে অ্যাপ বানান।</li>
+          <li><a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer ↗</a> খুলে ডান পাশে আপনার অ্যাপ বেছে নিন।</li>
+          <li><b>Permissions</b>-এ এই ৩টি যোগ করুন:<br>
+            <code>pages_show_list</code> · <code>pages_read_engagement</code> · <code>pages_manage_posts</code></li>
+          <li><b>Generate Access Token</b> চেপে আপনার পেজটি সিলেক্ট করে অনুমোদন দিন।</li>
+          <li>টোকেনটি <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener">Access Token Debugger ↗</a>-এ পেস্ট করে <b>Debug</b> → নিচে <b>Extend Access Token</b> চাপুন (এতে মেয়াদ বাড়বে)।</li>
+          <li>আবার Graph API Explorer-এ ফিরে গিয়ে সেই নতুন extended User Token বসিয়ে উপরের বক্সে <code>me/accounts</code> লিখে <b>Submit</b> দিন।</li>
+          <li>ফলাফলে আপনার পেজের <code>"id"</code> হলো <b>FB_PAGE_ID</b> এবং <code>"access_token"</code> হলো <b>FB_PAGE_TOKEN</b>!</li>
+        </ol>
+      </details>
+
+      <label class="field">
+        <span>Facebook Page ID (FB_PAGE_ID)</span>
+        <input type="tel" id="wzFbPageId" placeholder="যেমন: 123456789012345">
+      </label>
+      <label class="field">
+        <span>Facebook Page Access Token (FB_PAGE_TOKEN)</span>
+        <div class="input-pw">
+          <input type="password" id="wzFbToken" placeholder="EAA...">
+          <button type="button" class="pw-eye" onclick="togglePw('wzFbToken',this)" title="দেখুন/লুকান">👁️</button>
+        </div>
+      </label>
+      <p id="wzFbKeepNote" class="hide" style="font-size:.79rem;color:#86efac">✓ আগে থেকে রিপো কানেক্ট করছেন — খালি রাখলে আগের সেভ করা Facebook সিক্রেট অপরিবর্তিত থাকবে।</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" onclick="wzGo(1)">← পিছনে</button>
+        <button type="button" class="btn red" onclick="wzNext(2)">পরবর্তী: AI ও Telegram →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: AI & TELEGRAM (OPTIONAL) -->
+    <div class="box hide" id="wzStep3">
+      <h2><span>৩️⃣ Gemini AI ও Telegram (ঐচ্ছিক)</span><span class="pill ok">স্কিপ করা যাবে</span></h2>
+      <p>না চাইলে এখন স্কিপ করুন — পরে <b>অ্যাকাউন্ট → সিক্রেট আপডেট</b> থেকে যেকোনো সময় যোগ করতে পারবেন।</p>
+
+      <div class="info-box">
+        <b>🤖 Gemini AI (ফ্রি):</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio ↗</a> থেকে ফ্রি API Key নিলে বট নিজেই কপিরাইট-সেফ ও ভাইরাল বাংলা শিরোনাম/ক্যাপশন লিখবে।
+      </div>
+      <label class="field">
+        <span>Gemini API Key (GEMINI_API_KEY) — ঐচ্ছিক</span>
+        <div class="input-pw">
+          <input type="password" id="wzGemini" placeholder="AIza...">
+          <button type="button" class="pw-eye" onclick="togglePw('wzGemini',this)">👁️</button>
+        </div>
+      </label>
+
+      <div class="info-box" style="margin-top:8px">
+        <b>📲 Telegram অনুমোদন বট (ফ্রি):</b> <code>@BotFather</code>-এ <code>/newbot</code> দিয়ে Bot Token নিন, তারপর বটটি খুলে <b>Start (/start)</b> চাপুন! নিজের Numeric Chat ID জানতে <code>@userinfobot</code>-এ মেসেজ দিন।
+      </div>
+      <label class="field">
+        <span>Telegram Bot Token (TELEGRAM_BOT_TOKEN) — ঐচ্ছিক</span>
+        <div class="input-pw">
+          <input type="password" id="wzTgToken" placeholder="123456:ABC...">
+          <button type="button" class="pw-eye" onclick="togglePw('wzTgToken',this)">👁️</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>Telegram Chat ID (TELEGRAM_CHAT_ID) — ঐচ্ছিক</span>
+        <input type="tel" id="wzTgChat" placeholder="যেমন: 987654321">
+      </label>
+
+      <div class="btn-row-3">
+        <button type="button" class="btn ghost" onclick="wzGo(2)">← পিছনে</button>
+        <button type="button" class="btn ghost" onclick="wzGo(4)">⏭️ স্কিপ</button>
+        <button type="button" class="btn red" onclick="wzGo(4)">পরবর্তী →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: BRANDING -->
+    <div class="box hide" id="wzStep4">
+      <h2><span>৪️⃣ ব্র্যান্ডিং ও পছন্দ</span><span class="pill gold">কাস্টমাইজ</span></h2>
+      <p>আপনার পেজের নাম, কার্ডের রেশিও, রঙ, ভাষা ও পোস্ট মোড বেছে নিন — পরে সেটিংস থেকেও বদলাতে পারবেন।</p>
+
+      <label class="field">
+        <span>পেজের নাম / সাইট টেক্সট (site_text)</span>
+        <input type="text" id="wzSite" placeholder="যেমন: আমার নিউজ পেজ অথবা facebook.com/mynews">
+      </label>
+
+      <div class="btn-row">
+        <label class="field">
+          <span>ডিফল্ট ট্যাগ (card_tag)</span>
+          <input type="text" id="wzTag" value="সর্বশেষ" placeholder="সর্বশেষ">
+        </label>
+        <label class="field">
+          <span>অটো ক্যাটাগরি ট্যাগ</span>
+          <select id="wzAutoTag">
+            <option value="true" selected>চালু (ক্রিকেট/রাজনীতি/দেশজুড়ে)</option>
+            <option value="false">বন্ধ (সবসময় ডিফল্ট ট্যাগ)</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>কার্ডের সাইজ (রেশিও)</span>
+        <div class="seg" id="wzSizeSeg">
+          <button type="button" data-wsize="1350" class="active" onclick="wzPickSize(1350)">৪:৫ ফিড<br><small style="color:var(--mute)">1080×1350</small></button>
+          <button type="button" data-wsize="1080" onclick="wzPickSize(1080)">১:১ চৌকো<br><small style="color:var(--mute)">1080×1080</small></button>
+          <button type="button" data-wsize="1920" onclick="wzPickSize(1920)">৯:১৬ স্টোরি<br><small style="color:var(--mute)">1080×1920</small></button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>রঙের প্রিসেট</span>
+        <div class="swatches" id="wzSwatchBox"></div>
+      </label>
+
+      <label class="field">
+        <span>খবরের ভাষা ফিল্টার</span>
+        <div class="seg" id="wzLangSeg">
+          <button type="button" data-wlang="bn" class="active" onclick="wzPickLang('bn')">শুধু বাংলা</button>
+          <button type="button" data-wlang="all" onclick="wzPickLang('all')">বাংলা + ইংরেজি</button>
+          <button type="button" data-wlang="en" onclick="wzPickLang('en')">শুধু ইংরেজি</button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>পোস্ট মোড</span>
+        <div class="seg two" id="wzPostSeg">
+          <button type="button" data-wpost="approve" class="active" onclick="wzPickPost('approve')">✅ অনুমোদন মোড<br><small style="color:var(--mute)">রেকমেন্ডেড</small></button>
+          <button type="button" data-wpost="auto" onclick="wzPickPost('auto')">⚡ অটো মোড<br><small style="color:var(--mute)">সরাসরি পোস্ট</small></button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>পেজের লোগো (logo.png — ঐচ্ছিক)</span>
+        <img id="wzLogoPrev" class="logo-prev hide" alt="Logo preview">
+        <div class="btn-row">
+          <label class="btn ghost" style="margin:0;cursor:pointer;padding:9px 10px;font-size:.86rem">
+            <span id="wzLogoLbl">📤 লোগো বেছে নিন</span>
+            <input type="file" id="wzLogoFile" accept="image/png,image/jpeg,image/webp" class="hide" onchange="wzPickLogo(this)">
+          </label>
+          <button type="button" class="btn ghost" style="padding:9px 10px;font-size:.86rem" onclick="wzClearLogo()">✕ সরান</button>
+        </div>
+      </label>
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" onclick="wzGo(3)">← পিছনে</button>
+        <button type="button" class="btn red" onclick="wzGo(5)">পরবর্তী: অটো সেটআপ →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: 1-CLICK AUTO SETUP -->
+    <div class="box hide" id="wzStep5">
+      <h2><span>৫️⃣ ১-ক্লিক অটো সেটআপ</span><span class="pill ok">প্রস্তুত</span></h2>
+      <p>নিচের বাটনে চাপলেই ব্রাউজার সরাসরি আপনার GitHub-এ সব কনফিগার করে দেবে।</p>
+
+      <div class="wz-sum-grid" id="wzSummary"></div>
+
+      <button type="button" class="btn gold" id="btnWzRun" onclick="wzRunAutoSetup()">🚀 অটো সেটআপ শুরু করুন</button>
+      <div id="wzChecklist" class="ck-list hide"></div>
+      <div id="wzDoneBox" class="info-box ok hide" style="margin-top:12px">
+        <b style="font-size:1rem;display:block;margin-bottom:4px">🎉 অভিনন্দন! সেটআপ সফলভাবে সম্পন্ন হয়েছে!</b>
+        <span id="wzDoneDesc">আপনার Private রিপো ও সব সিক্রেট এনক্রিপ্ট হয়ে সেভ হয়েছে।</span>
+        <div class="btn-row" style="margin-top:12px">
+          <a id="wzVerifyRunLink" class="btn ghost" href="#" target="_blank" rel="noopener">Actions যাচাই ↗</a>
+          <button type="button" class="btn green" onclick="wzFinishToPanel()">🎛️ কন্ট্রোল প্যানেলে যান</button>
+        </div>
+      </div>
+
+      <div class="btn-row" id="wzBackRow5" style="margin-top:10px">
+        <button type="button" class="btn ghost" onclick="wzGo(4)">← পিছনে গিয়ে বদলান</button>
+        <button type="button" class="btn ghost" onclick="wzRunAutoSetup()">↻ আবার চেষ্টা করুন</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: PENDING APPROVALS -->
+  <section id="viewApprove" class="hide">
+    <div class="btn-row" style="margin-bottom:8px">
+      <button class="btn maroon" onclick="triggerWorkflow('run.yml','নতুন কার্ড বানানো শুরু হয়েছে!')">⚡ এখনই কার্ড বানান</button>
+      <button class="btn ghost" onclick="enterSelMode('issue')">☑️ সিলেক্ট</button>
+    </div>
+    <p id="issueHint" style="font-size:.76rem;color:var(--mute);margin:0 0 10px;text-align:center">টিপ: যেকোনো কার্ডে চেপে ধরে (Long press) একাধিক সিলেক্ট করুন</p>
+    <div id="issueList"></div>
+  </section>
+
+  <!-- TAB 2: ALL PUSHED NEWS FEED (local_feed.json) + URL-TO-CARD -->
+  <section id="viewFeed" class="hide">
+    <div class="box" style="margin-bottom:12px;border-color:var(--gold);background:linear-gradient(135deg,rgba(127,0,0,.28),var(--surface))">
+      <h2>
+        <span>🔗 লিংক থেকে অটো নিউজ কার্ড</span>
+        <span class="pill gold">১ ক্লিক</span>
+      </h2>
+      <p style="font-size:.82rem;margin-bottom:10px">নিচের যেকোনো সাইটে গিয়ে পছন্দের খবরের লিংক কপি করে এখানে পেস্ট করুন — <b>শিরোনাম, ছবি, ক্যাপশন ও ট্যাগ অটো তৈরি হবে!</b></p>
+      <div class="site-chips" id="siteChips"></div>
+      <label class="field" style="margin-bottom:8px">
+        <input type="text" id="inQuickUrl" placeholder="https://www.jamuna.tv/... অথবা যেকোনো খবরের লিংক পেস্ট করুন">
+      </label>
+      <div class="btn-row">
+        <label class="btn ghost" style="margin:0;cursor:pointer;padding:9px 10px;font-size:.84rem">
+          <span id="lblQuickImg">📷 ছবি দিন (ঐচ্ছিক)</span>
+          <input type="file" id="inQuickImg" accept="image/jpeg,image/png,image/webp" class="hide" onchange="pickQuickImg(this)">
+        </label>
+        <button type="button" class="btn red" id="btnQuickMake" style="padding:9px 12px;font-size:.88rem" onclick="makeCardFromUrl()">⚡ নিউজ তৈরি করুন</button>
+      </div>
+    </div>
+
+    <div class="box" style="margin-bottom:12px">
+      <h2>
+        <span>📥 সব সংগৃহীত খবর</span>
+        <span class="pill gold" id="feedCount">0 টি</span>
+      </h2>
+      <p id="feedMeta" style="font-size:.8rem;margin-bottom:10px">যেকোনো খবরে চেপে ধরে (Long press) একসাথে অনেকগুলো ডিলিট করুন!</p>
+      <div class="btn-row">
+        <select id="feedFilter" onchange="renderFeed()"><option value="">সব সাইট</option></select>
+        <input type="text" id="feedSearch" placeholder="খবর খুঁজুন..." oninput="renderFeed()">
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" class="btn ghost" style="padding:8px 10px;font-size:.82rem" onclick="enterSelMode('feed')">☑️ সিলেক্ট মোড</button>
+        <button type="button" class="btn red" style="padding:8px 10px;font-size:.82rem" onclick="clearAllFeed()">🧹 সব ক্লিয়ার</button>
+      </div>
+    </div>
+    <div id="feedList"><p style="text-align:center;color:var(--mute)">লোড হচ্ছে...</p></div>
+  </section>
+
+  <!-- TAB 3: CONTROL -->
+  <section id="viewControl" class="hide">
+    <div class="stat-grid">
+      <div class="stat">
+        <small>অটো শিডিউল অবস্থা</small>
+        <b id="stBot">—</b>
+      </div>
+      <div class="stat">
+        <small>পোস্ট মোড</small>
+        <b id="stMode">—</b>
+      </div>
+      <div class="stat">
+        <small>অপেক্ষমাণ কার্ড</small>
+        <b id="stPending">—</b>
+      </div>
+      <div class="stat">
+        <small>কার্ড সাইজ</small>
+        <b id="stSize">—</b>
+      </div>
+    </div>
+
+    <div class="box" style="border-color:var(--gold);background:linear-gradient(135deg,rgba(127,0,0,.35),var(--surface))">
+      <h2>🔥 Facebook পিক টাইম (বাংলাদেশ)</h2>
+      <p id="peakStatus" style="color:#fff;font-weight:600;margin-bottom:4px">—</p>
+      <small style="color:var(--mute);line-height:1.5;display:block">পিক সময়: সকাল ০৮:০০–১০:৩০ · দুপুর ১২:৩০–০২:৩০ · সন্ধ্যা ০৫:৩০–০৭:৩০ · রাত ০৮:৩০–১১:৩০</small>
+    </div>
+
+    <div class="box">
+      <h2>🔄 পোস্ট মোড বদলান</h2>
+      <p>নতুন অবস্থায় <b>অনুমোদন মোড</b> রাখা ভালো। ১–২ সপ্তাহ দেখে চাইলে <b>অটো মোড</b> চালু করতে পারেন।</p>
+      <div class="seg two">
+        <button id="modeApprove" onclick="setMode('approve')">✅ অনুমোদন মোড<br><small style="color:var(--mute)">আমি দেখে পোস্ট দেব</small></button>
+        <button id="modeAuto" onclick="setMode('auto')">⚡ অটো মোড<br><small style="color:var(--mute)">সরাসরি পেজে যাবে</small></button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>⏸️ বট চালু / বন্ধ</h2>
+      <p>বন্ধ রাখলে অটো শিডিউল রান হবে না। পরে যেকোনো সময় ১ ট্যাপে আবার চালু করতে পারবেন।</p>
+      <div class="btn-row">
+        <button class="btn green" id="btnResume" onclick="setBotEnabled(true)">▶️ চালু করুন</button>
+        <button class="btn red" id="btnPause" onclick="setBotEnabled(false)">⏸️ বন্ধ রাখুন</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>🛠️ দ্রুত পরীক্ষা ও রান</h2>
+      <div class="btn-row-3">
+        <button class="btn ghost" onclick="triggerWorkflow('run.yml','নতুন কার্ড বানানো হচ্ছে!')">⚡ কার্ড<br>বানান</button>
+        <button class="btn ghost" onclick="triggerWorkflow('check-setup.yml','Facebook টোকেন পরীক্ষা চলছে!')">🔌 টোকেন<br>পরীক্ষা</button>
+        <button class="btn ghost" onclick="triggerWorkflow('check-feeds.yml','নিউজ সাইট পরীক্ষা চলছে!')">📡 ফিড<br>পরীক্ষা</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn ghost" onclick="triggerWorkflow('telegram.yml','Telegram টেস্ট পাঠানো হচ্ছে!',{action:'test'})">📲 Telegram টেস্ট</button>
+        <button class="btn ghost" onclick="triggerWorkflow('telegram.yml','Telegram সিঙ্ক চলছে!',{action:'poll'})">🔄 Telegram সিঙ্ক</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>🕒 সাম্প্রতিক অ্যাক্টিভিটি</h2>
+      <div id="runList"><p>লোড হচ্ছে...</p></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SETTINGS -->
+  <section id="viewSettings" class="hide">
+    <div class="box">
+      <h2>🎨 কার্ড ডিজাইন ও ব্র্যান্ড</h2>
+
+      <label class="field">
+        <span>কার্ডের সাইজ (রেশিও)</span>
+        <div class="seg">
+          <button type="button" data-size="1350" onclick="pickSize(1350)">৪:৫ ফিড<br><small style="color:var(--mute)">1080×1350</small></button>
+          <button type="button" data-size="1080" onclick="pickSize(1080)">১:১ চৌকো<br><small style="color:var(--mute)">1080×1080</small></button>
+          <button type="button" data-size="1920" onclick="pickSize(1920)">৯:১৬ স্টোরি<br><small style="color:var(--mute)">1080×1920</small></button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>রঙের প্রিসেট</span>
+        <div class="swatches" id="swatchBox"></div>
+      </label>
+
+      <div class="btn-row">
+        <label class="field">
+          <span>ডিজাইন (Layout)</span>
+          <select id="cfgLayout"></select>
+        </label>
+        <label class="field">
+          <span>ফ্রেম (Frame)</span>
+          <select id="cfgFrame"></select>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <label class="field">
+          <span>পেজের নাম (site_text)</span>
+          <input type="text" id="cfgSite" placeholder="আমার নিউজ পেজ">
+        </label>
+        <label class="field">
+          <span>ডিফল্ট ট্যাগ (card_tag)</span>
+          <input type="text" id="cfgTag" placeholder="সর্বশেষ">
+        </label>
+      </div>
+
+      <div class="src-item" style="margin-bottom:10px;border-top:1px solid rgba(255,255,255,.06)">
+        <div class="src-info">
+          <b>🏷️ অটো ক্যাটাগরি ট্যাগ (auto_card_tag)</b>
+          <small>লিংক দেখে নিজেই ক্রিকেট / রাজনীতি / শিক্ষা / দেশজুড়ে বসাবে</small>
+        </div>
+        <button type="button" class="toggle on" id="tglAutoTag" onclick="toggleBool('auto_card_tag',this)"></button>
+      </div>
+
+      <label class="field">
+        <span>হ্যাশট্যাগ (প্রতি পোস্টের শেষে)</span>
+        <input type="text" id="cfgHash" placeholder="#BangladeshNews #BreakingNews">
+      </label>
+
+      <div class="src-item" style="margin-bottom:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)">
+        <div class="src-info">
+          <b>বিস্তারিত বিবরণ (Description)</b>
+          <small>আর্টিকেল থেকে সংক্ষিপ্ত বিবরণ ক্যাপশনে যোগ করবে</small>
+        </div>
+        <button type="button" class="toggle on" id="tglDesc" onclick="toggleDesc(this)"></button>
+      </div>
+
+      <label class="field">
+        <span>🔗 খবরের লিংক কোথায় থাকবে?</span>
+        <div class="seg">
+          <button type="button" data-link="none" onclick="pickLink('none')">লিংক নেই<br><small style="color:var(--mute)">বেশি রিচ</small></button>
+          <button type="button" data-link="comment" onclick="pickLink('comment')">১ম কমেন্টে<br><small style="color:var(--mute)">সেফ রিচ</small></button>
+          <button type="button" data-link="caption" onclick="pickLink('caption')">ক্যাপশনে<br><small style="color:var(--mute)">সাধারণ</small></button>
+        </div>
+      </label>
+
+      <div class="btn-row">
+        <label class="field">
+          <span>দিনে সর্বোচ্চ পোস্ট</span>
+          <input type="number" id="cfgMaxDay" min="1" max="50">
+        </label>
+        <label class="field">
+          <span>প্রতি রানে কার্ড</span>
+          <input type="number" id="cfgMaxRun" min="1" max="10">
+        </label>
+      </div>
+
+      <button class="btn gold" id="btnSaveCfg" onclick="saveConfig()">💾 সেটিংস সেভ করুন</button>
+    </div>
+
+    <div class="box" style="border-color:rgba(255,228,92,.45)">
+      <h2>🧠 স্মার্ট ভাইরাল ইঞ্জিন</h2>
+      <p>কোন খবর কখন পোস্ট হবে, কোনটা বাদ যাবে, আর ক্যাপশন/হ্যাশট্যাগ কেমন হবে — তা মানুষের মতো ঠিক করে।</p>
+      <div class="src-item">
+        <div class="src-info"><b>⏰ স্মার্ট পিক-টাইম শিডিউল</b><small>বাংলাদেশের পিক সময়ে পোস্ট (ব্রেকিং হলে সাথে সাথে)</small></div>
+        <button type="button" class="toggle on" id="tglSched" onclick="toggleBool('smart_schedule',this)"></button>
+      </div>
+      <div class="src-item">
+        <div class="src-info"><b>🚫 চাকরি/বিজ্ঞাপন অটো বাদ</b><small>কম রিচের নিউজ অটোমেটিক স্কিপ করবে</small></div>
+        <button type="button" class="toggle on" id="tglLow" onclick="toggleBool('skip_low_value',this)"></button>
+      </div>
+      <div class="src-item">
+        <div class="src-info"><b>✍️ স্মার্ট ক্যাপশন ও প্রশ্ন (CTA)</b><small>কমেন্ট বাড়ানোর প্রশ্ন যোগ করবে</small></div>
+        <button type="button" class="toggle on" id="tglCap" onclick="toggleBool('smart_caption',this)"></button>
+      </div>
+      <div class="src-item" style="margin-bottom:12px">
+        <div class="src-info"><b>#️⃣ অটো টপিক হ্যাশট্যাগ</b><small>টপিক অনুযায়ী সেরা ৫–৬টি হ্যাশট্যাগ নিজেই বসাবে</small></div>
+        <button type="button" class="toggle on" id="tglTag" onclick="toggleBool('smart_hashtags',this)"></button>
+      </div>
+      <div class="src-item">
+        <div class="src-info"><b>🤖 Gemini AI ক্যাপশন রিরাইট</b><small>GEMINI_API_KEY থাকলে নিজের ভাষায় ক্যাপশন লিখবে</small></div>
+        <button type="button" class="toggle on" id="tglAI" onclick="toggleBool('ai_caption',this)"></button>
+      </div>
+      <div class="src-item">
+        <div class="src-info"><b>✨ AI শিরোনাম রিরাইট (কার্ড)</b><small>কার্ডের শিরোনামও কপিরাইট-সেফ করে রিরাইট করবে</small></div>
+        <button type="button" class="toggle on" id="tglAIHead" onclick="toggleBool('ai_rewrite_headline',this)"></button>
+      </div>
+      <div class="src-item" style="margin-bottom:12px">
+        <div class="src-info"><b>🛡️ সেনসিটিভ নিউজ সেফটি গার্ড</b><small>auto মোডেও স্পর্শকাতর খবর অনুমোদনের জন্য আটকে রাখবে</small></div>
+        <button type="button" class="toggle on" id="tglSafe" onclick="toggleBool('safety_guard',this)"></button>
+      </div>
+      <label class="field">
+        <span>🇧🇩 খবরের ভাষা ফিল্টার</span>
+        <div class="seg">
+          <button type="button" data-lang="bn" onclick="pickLang('bn')">শুধু বাংলা</button>
+          <button type="button" data-lang="all" onclick="pickLang('all')">বাংলা + ইংরেজি</button>
+          <button type="button" data-lang="en" onclick="pickLang('en')">শুধু ইংরেজি</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>🚫 সম্পূর্ণ ব্লক শব্দ (কমা দিয়ে লিখুন)</span>
+        <input type="text" id="cfgBlocked" placeholder="যেমন: রাশিফল, বিজ্ঞাপন, টেন্ডার">
+      </label>
+      <div class="btn-row">
+        <label class="field">
+          <span>দুই পোস্টের মাঝে বিরতি (মিনিট)</span>
+          <input type="number" id="cfgGap" min="15" max="360">
+        </label>
+        <label class="field">
+          <span>অটো মোডে প্রতি রানে পোস্ট</span>
+          <input type="number" id="cfgAutoRun" min="1" max="3">
+        </label>
+      </div>
+      <button class="btn gold" onclick="saveConfig()">💾 স্মার্ট সেটিংস সেভ করুন</button>
+    </div>
+
+    <div class="box">
+      <h2>🖼️ লোগো (logo.png)</h2>
+      <p>PNG/JPG লোগো আপলোড করলে কার্ডের ওপরে বাম কোনায় লোগো বসবে।</p>
+      <img id="logoPreview" class="logo-prev hide" alt="Current logo">
+      <div class="btn-row">
+        <label class="btn ghost" style="margin:0;cursor:pointer">
+          📤 লোগো আপলোড
+          <input type="file" id="inLogo" accept="image/png,image/jpeg,image/webp" class="hide" onchange="uploadLogo(this)">
+        </label>
+        <button class="btn red" id="btnDelLogo" onclick="removeLogo()">🗑️ লোগো সরান</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>📰 নিউজ সাইট চালু / বন্ধ</h2>
+      <p>যে সাইট থেকে খবর নিতে চান না সেটি বন্ধ রাখুন। শেষে <b>পরিবর্তন সেভ করুন</b> চাপুন।</p>
+      <div id="srcList"></div>
+      <button class="btn gold" style="margin-top:12px" onclick="saveConfig()">💾 পরিবর্তন সেভ করুন</button>
+    </div>
+  </section>
+
+  <!-- TAB 5: ACCOUNT -->
+  <section id="viewAccount" class="hide">
+    <div class="box">
+      <h2>🔐 সংযুক্ত রিপো ও সিক্রেট</h2>
+      <p>রিপো: <b id="accRepo">—</b></p>
+      <p>অবস্থা: <span class="pill ok">কানেক্টেড</span></p>
+      <p style="font-size:.81rem">আপনার GitHub টোকেন শুধু এই ব্রাউজারেই লোকালি সংরক্ষিত আছে। Facebook/AI/Telegram টোকেন libsodium দিয়ে এনক্রিপ্ট হয়ে আপনার নিজের Private GitHub Secrets-এ থাকে।</p>
+      <div class="btn-row" style="margin-bottom:10px">
+        <button class="btn gold" onclick="openSecretModal()">🔒 সিক্রেট আপডেট</button>
+        <button class="btn ghost" onclick="rerunWizard()">🧙 উইজার্ড পুনরায় চালান</button>
+      </div>
+      <div class="btn-row">
+        <a class="btn ghost" id="accRepoLink" href="#" target="_blank" rel="noopener">GitHub রিপো ↗</a>
+        <button class="btn red" onclick="logout()">🚪 ডিসকানেক্ট</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2>📲 ফোনে অ্যাপের মতো ইনস্টল করুন</h2>
+      <p><b>Android (Chrome):</b> উপরের ⋮ মেনু → <b>Add to Home screen / Install app</b> চাপুন।</p>
+      <p><b>iPhone (Safari):</b> নিচের Share আইকন → <b>Add to Home Screen</b> চাপুন।</p>
+    </div>
+    <div class="box">
+      <h2>ℹ️ জরুরি ও নিরাপত্তা টিপস</h2>
+      <p>• পোস্ট শুধু আপনি দেখতে পেলে Meta App-কে <b>Live</b> মোডে দিন।</p>
+      <p>• টোকেন মেয়াদোত্তীর্ণ হলে (<code>error 190</code>) উপরের <b>🔒 সিক্রেট আপডেট</b> থেকে নতুন <code>FB_PAGE_TOKEN</code> সেভ করুন।</p>
+      <p>• <b>AI রিরাইট (ফ্রি):</b> <code>GEMINI_API_KEY</code> বসালেই চালু হবে।</p>
+      <p>• <b>Telegram বট (ফ্রি):</b> <code>TELEGRAM_BOT_TOKEN</code> ও <code>TELEGRAM_CHAT_ID</code> বসালেই কার্ড ছবিসহ ফোনে যাবে।</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom hide" id="bottomNav">
+  <button data-tab="approve" onclick="switchTab('approve')">
+    <span class="ico">📋</span><span>অনুমোদন</span>
+    <span class="badge hide" id="pendingBadge">0</span>
+  </button>
+  <button data-tab="feed" onclick="switchTab('feed')">
+    <span class="ico">📥</span><span>সব খবর</span>
+    <span class="badge hide" id="feedBadge" style="background:#b45309">0</span>
+  </button>
+  <button data-tab="control" onclick="switchTab('control')">
+    <span class="ico">⚡</span><span>কন্ট্রোল</span>
+  </button>
+  <button data-tab="settings" onclick="switchTab('settings')">
+    <span class="ico">⚙️</span><span>সেটিংস</span>
+  </button>
+  <button data-tab="account" onclick="switchTab('account')">
+    <span class="ico">🔐</span><span>অ্যাকাউন্ট</span>
+  </button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- FLOATING LONG-PRESS BULK ACTION BAR -->
+<div id="selFloatBar">
+  <button type="button" class="sf-btn" onclick="exitSelMode()" title="বাতিল">✕</button>
+  <div class="sf-count" id="sfCount">0 টি সিলেক্ট</div>
+  <button type="button" class="sf-btn" id="sfAllBtn" onclick="toggleSelAllActive()">সব</button>
+  <button type="button" class="sf-btn del" id="sfDelBtn" onclick="bulkDeleteActive()" disabled>🗑️ ডিলিট</button>
+</div>
+
+<!-- QUICK SECRET UPDATE MODAL -->
+<div class="modal-bg hide" id="secretModal" onclick="if(event.target===this)closeSecretModal()">
+  <div class="modal">
+    <h2>
+      <span>🔒 GitHub Secrets আপডেট</span>
+      <button type="button" class="hbtn" onclick="closeSecretModal()">✕ বন্ধ</button>
+    </h2>
+    <p style="font-size:.83rem;color:var(--mute);margin-top:0">যে সিক্রেটটি বদলাতে বা নতুন যোগ করতে চান শুধু সেটি পূরণ করুন। খালি রাখলে আগেরটি অপরিবর্তিত থাকবে। সব মান ব্রাউজারে libsodium দিয়ে এনক্রিপ্ট হয়ে সেভ হয়।</p>
+    <label class="field"><span>FB_PAGE_ID</span><input type="tel" id="smFbId" placeholder="খালি রাখলে পরিবর্তন হবে না"></label>
+    <label class="field"><span>FB_PAGE_TOKEN</span><div class="input-pw"><input type="password" id="smFbTok" placeholder="EAA..."><button type="button" class="pw-eye" onclick="togglePw('smFbTok',this)">👁️</button></div></label>
+    <label class="field"><span>GEMINI_API_KEY</span><div class="input-pw"><input type="password" id="smGem" placeholder="AIza..."><button type="button" class="pw-eye" onclick="togglePw('smGem',this)">👁️</button></div></label>
+    <label class="field"><span>TELEGRAM_BOT_TOKEN</span><div class="input-pw"><input type="password" id="smTgTok" placeholder="123456:ABC..."><button type="button" class="pw-eye" onclick="togglePw('smTgTok',this)">👁️</button></div></label>
+    <label class="field"><span>TELEGRAM_CHAT_ID</span><input type="tel" id="smTgChat" placeholder="যেমন: 987654321"></label>
+    <div class="btn-row">
+      <button type="button" class="btn ghost" onclick="closeSecretModal()">বাতিল</button>
+      <button type="button" class="btn gold" id="btnSaveSecrets" onclick="saveQuickSecrets()">🔐 এনক্রিপ্ট ও সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- CARD CROP / PHOTO / CAPTION EDITOR MODAL -->
+<div class="modal-bg hide" id="editModal" onclick="if(event.target===this)closeEditor()">
+  <div class="modal">
+    <h2>
+      <span>✂️ ছবি ক্রপ / বদলান / ক্যাপশন</span>
+      <button type="button" class="hbtn" onclick="closeEditor()">✕ বন্ধ</button>
+    </h2>
+    <div class="crop-stage">
+      <canvas id="cropCanvas"></canvas>
+      <div id="cropHint" class="news-img-loading hide">মূল ছবি পাওয়া যায়নি — নিচে থেকে নতুন ছবি আপলোড করুন</div>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px">
+      <label class="btn maroon" style="margin:0;cursor:pointer">
+        📷 নতুন ছবি দিন
+        <input type="file" id="inEditPhoto" accept="image/jpeg,image/png,image/webp" class="hide" onchange="loadEditPhotoFile(this)">
+      </label>
+      <button type="button" class="btn ghost" onclick="setCrop(0,0,0,0)">↺ ক্রপ রিসেট</button>
+    </div>
+    <div class="quick-crops">
+      <button type="button" onclick="setCrop(0,12,0,0)">নিচ বাদ</button>
+      <button type="button" onclick="setCrop(12,0,0,0)">উপর বাদ</button>
+      <button type="button" onclick="setCrop(0,12,0,12)">ডান-নিচ বাদ</button>
+      <button type="button" onclick="setCrop(8,8,8,8)">চারপাশ বাদ</button>
+    </div>
+    <div class="slider-grid">
+      <div class="slider-row"><label><span>উপর থেকে</span><b id="vCT">0%</b></label><input type="range" id="cTop" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
+      <div class="slider-row"><label><span>নিচ থেকে</span><b id="vCB">0%</b></label><input type="range" id="cBot" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
+      <div class="slider-row"><label><span>বাম থেকে</span><b id="vCL">0%</b></label><input type="range" id="cLeft" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
+      <div class="slider-row"><label><span>ডান থেকে</span><b id="vCR">0%</b></label><input type="range" id="cRight" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
+    </div>
+    <label class="field">
+      <span>✏️ Facebook ক্যাপশন (শিরোনাম + বিবরণ + সূত্র)</span>
+      <textarea id="inEditCap" rows="5"></textarea>
+    </label>
+    <div class="btn-row">
+      <button type="button" class="btn ghost" id="btnSaveCapOnly" onclick="saveCaptionOnly()">💾 শুধু ক্যাপশন সেভ</button>
+      <button type="button" class="btn gold" id="btnApplyRecard" onclick="applyRecard()">✨ কার্ড আপডেট করুন</button>
+    </div>
+    <small style="display:block;color:var(--mute);margin-top:8px;font-size:.76rem">নোট: কার্ড আপডেট করলে ছবিটি আবার রেন্ডার হয়ে ~৩০–৪৫ সেকেন্ডের মধ্যে নতুন কার্ড দেখাবে।</small>
+  </div>
+</div>
+
+<script>
+const APP_VERSION = 'v1';
+const TEMPLATE_REPO = 'urbanrabby/newscard-studio-bot';
+const SODIUM_CDN = 'https://esm.sh/libsodium-wrappers@0.9.0';
+
+const PRESETS = [
+  {name:"ব্রেকিং রেড", c:["#7f0000","#ff1744","d"]},
+  {name:"লাল-কালো", c:["#111111","#c8102e","d"]},
+  {name:"নীল-লাল", c:["#0a1f5c","#c8102e","d"]},
+  {name:"সবুজ-লাল", c:["#06382b","#d7263d","d"]},
+  {name:"সাদা-নীল", c:["#0b3d91","#e63946","l"]},
+  {name:"ডিফল্ট", c:null}
+];
+const LAYOUTS = [
+  "০ — ডাবল ব্যান্ড","১ — ভাসমান কার্ড","২ — পুরো ছবি","৩ — গ্রেডিয়েন্ট ফ্রেম",
+  "৪ — শিরোনাম উপরে","৫ — আর্চ","৬ — কর্নার কাট","৭ — ব্রেকিং স্ট্রিপ"
+];
+const SOURCE_HINTS = {
+  prothomalo:"✅ চালু", prothomalo_en:"✅ চালু", dhakapost:"✅ চালু", jagonews:"✅ চালু",
+  bdnews24:"🟡 ওয়েবসাইট", dailystar:"⚠️ পুরোনো RSS", ntvbd:"⚠️ পুরোনো RSS",
+  ittefaq_en:"403 ব্লক", ittefaq:"403 ব্লক", samakal:"403 ব্লক", bdpratidin:"403 ব্লক",
+  kalerkantho:"403 ব্লক", jugantor:"403 ব্লক", dhakatribune:"403 ব্লক",
+  banglatribune:"403 ব্লক", banglanews24:"403 ব্লক"
+};
+
+let S = {
+  repo: localStorage.getItem('ns_repo') || '',
+  token: localStorage.getItem('ns_token') || '',
+  brand: localStorage.getItem('ns_brand') || '',
+  cfg: null,
+  cfgSha: null,
+  logoSha: null,
+  mode: 'approve',
+  runWfId: null,
+  runWfState: '',
+  issues: [],
+  imgUrls: {}
+};
+
+let WZ = {
+  step: 1,
+  repoMode: 'new',
+  ghLogin: '',
+  ghAvatar: '',
+  size: 1350,
+  colors: ["#7f0000","#ff1744","d"],
+  lang: 'bn',
+  postMode: 'approve',
+  logoB64: '',
+  logoName: '',
+  targetRepo: '',
+  running: false,
+  rerun: false
+};
+
+let _sodiumPromise = null;
+async function ensureSodium(){
+  if (_sodiumPromise) return _sodiumPromise;
+  _sodiumPromise = (async () => {
+    const mod = await import(SODIUM_CDN);
+    const s = mod.default || mod;
+    if (s.ready) await s.ready;
+    if (typeof s.crypto_box_seal !== 'function') {
+      throw new Error('এনক্রিপশন ফাংশন পাওয়া যায়নি');
+    }
+    return s;
+  })();
+  try {
+    return await _sodiumPromise;
+  } catch (e) {
+    _sodiumPromise = null;
+    throw new Error('libsodium এনক্রিপশন লোড করা যায়নি (ইন্টারনেট বা CDN চেক করুন): ' + (e.message || e));
+  }
+}
+
+async function sealSecretValue(publicKeyB64, value){
+  const sodium = await ensureSodium();
+  const binKey = sodium.from_base64(publicKeyB64, sodium.base64_variants.ORIGINAL);
+  const binSec = sodium.from_string(String(value));
+  const enc = sodium.crypto_box_seal(binSec, binKey);
+  return sodium.to_base64(enc, sodium.base64_variants.ORIGINAL);
+}
+
+function toast(msg, ms=2800){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>el.classList.remove('show'), ms);
+}
+function togglePw(id, btn){
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁️';
+}
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function b64DecodeUtf8(b64){
+  const bin = atob(b64.replace(/\s+/g,''));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function b64EncodeUtf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+function slugifyBrand(name){
+  const clean = String(name||'').toLowerCase().replace(/^https?:\/\/(www\.)?(facebook\.com|fb\.com)\//,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  return clean || 'newscard';
+}
+function applyHeaderBrand(name){
+  const label = (name || '').trim() || 'NewsCard Studio';
+  document.getElementById('hdrTitle').textContent = label;
+  document.title = `${label} — কন্ট্রোল প্যানেল`;
+}
+
+async function ghFetch(fullUrl, token, opts={}){
+  const res = await fetch(fullUrl, {
+    ...opts,
+    cache: 'no-store',
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': opts.accept || 'application/vnd.github+json',
+      ...(opts.body ? {'Content-Type':'application/json'} : {}),
+      ...(opts.headers || {})
+    }
+  });
+  if (opts.raw) {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res;
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch {}
+  if (!res.ok) {
+    const err = new Error((data && data.message) || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+async function api(path, opts={}){
+  return ghFetch(`https://api.github.com/repos/${S.repo}${path}`, S.token, opts);
+}
+
+/* Init dropdowns & swatches */
+(function initUI(){
+  const ls = document.getElementById('cfgLayout');
+  LAYOUTS.forEach((n,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=n; ls.appendChild(o); });
+  const fs = document.getElementById('cfgFrame');
+  for (let i=0;i<=7;i++){ const o=document.createElement('option'); o.value=i; o.textContent=`ফ্রেম ${i}`; fs.appendChild(o); }
+
+  const buildSwatches = (boxId, getCur, onPick) => {
+    const sw = document.getElementById(boxId);
+    if (!sw) return;
+    PRESETS.forEach((p, idx)=>{
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch'; b.dataset.idx = idx;
+      const bg = p.c ? `linear-gradient(135deg,${p.c[0]} 50%,${p.c[1]} 50%)` : 'linear-gradient(135deg,#0a1f5c 50%,#c8102e 50%)';
+      b.innerHTML = `<span class="sw-dot" style="background:${bg}"></span><span>${p.name}</span>`;
+      b.onclick = ()=>onPick(p);
+      sw.appendChild(b);
+    });
+  };
+  buildSwatches('swatchBox', ()=>S.cfg && S.cfg.colors, p=>{
+    if (S.cfg){ S.cfg.colors = p.c ? [...p.c] : null; renderSwatches(); }
+  });
+  buildSwatches('wzSwatchBox', ()=>WZ.colors, p=>{
+    WZ.colors = p.c ? [...p.c] : null; renderWzSwatches();
+  });
+  renderWzSwatches();
+})();
+
+function renderSwatches(){
+  const cur = S.cfg && S.cfg.colors ? JSON.stringify(S.cfg.colors) : 'null';
+  document.querySelectorAll('#swatchBox .swatch').forEach(b=>{
+    const p = PRESETS[+b.dataset.idx];
+    b.classList.toggle('active', JSON.stringify(p.c) === cur);
+  });
+}
+function renderWzSwatches(){
+  const cur = WZ.colors ? JSON.stringify(WZ.colors) : 'null';
+  document.querySelectorAll('#wzSwatchBox .swatch').forEach(b=>{
+    const p = PRESETS[+b.dataset.idx];
+    b.classList.toggle('active', JSON.stringify(p.c) === cur);
+  });
+}
+
+/* ===========================
+   5-STEP SETUP WIZARD LOGIC
+   =========================== */
+function showWizard(isRerun){
+  WZ.rerun = Boolean(isRerun);
+  exitSelMode();
+  ['viewApprove','viewFeed','viewControl','viewSettings','viewAccount','bottomNav','btnRefresh'].forEach(id=>{
+    document.getElementById(id).classList.add('hide');
+  });
+  document.getElementById('viewWizard').classList.remove('hide');
+  document.getElementById('btnBackPanel').classList.toggle('hide', !(isRerun && S.token && S.repo));
+  document.getElementById('subStatus').textContent = 'সেটআপ উইজার্ড · ' + APP_VERSION;
+
+  if (isRerun && S.repo) {
+    document.getElementById('wzGhToken').value = S.token || '';
+    wzSetRepoMode('existing');
+    document.getElementById('wzExistRepo').value = S.repo;
+    document.getElementById('wzSite').value = (S.cfg && S.cfg.site_text) || S.brand || '';
+    document.getElementById('wzTag').value = (S.cfg && S.cfg.card_tag) || 'সর্বশেষ';
+    document.getElementById('wzAutoTag').value = (S.cfg && S.cfg.auto_card_tag === false) ? 'false' : 'true';
+    wzPickSize((S.cfg && S.cfg.size) || 1350);
+    if (S.cfg && 'colors' in S.cfg) { WZ.colors = S.cfg.colors ? [...S.cfg.colors] : null; renderWzSwatches(); }
+    wzPickLang((S.cfg && S.cfg.language_mode) || 'bn');
+    wzPickPost(S.mode || 'approve');
+  } else {
+    wzSetRepoMode(WZ.repoMode);
+  }
+  wzGo(1);
+}
+
+function exitWizardToPanel(){
+  document.getElementById('viewWizard').classList.add('hide');
+  document.getElementById('btnBackPanel').classList.add('hide');
+  showApp(true);
+}
+
+function rerunWizard(){
+  showWizard(true);
+}
+
+function wzSetRepoMode(mode){
+  WZ.repoMode = mode;
+  document.getElementById('wzModeNew').classList.toggle('active', mode === 'new');
+  document.getElementById('wzModeExist').classList.toggle('active', mode === 'existing');
+  document.getElementById('wzNewRepoWrap').classList.toggle('hide', mode !== 'new');
+  document.getElementById('wzExistRepoWrap').classList.toggle('hide', mode !== 'existing');
+  document.getElementById('wzFbPill').textContent = mode === 'existing' ? 'ঐচ্ছিক (আপডেট)' : 'বাধ্যতামূলক';
+  document.getElementById('wzFbPill').className = mode === 'existing' ? 'pill ok' : 'pill gold';
+  document.getElementById('wzFbKeepNote').classList.toggle('hide', mode !== 'existing');
+}
+
+function wzPickSize(sz){
+  WZ.size = sz;
+  document.querySelectorAll('#wzSizeSeg [data-wsize]').forEach(b=>b.classList.toggle('active', +b.dataset.wsize === sz));
+}
+function wzPickLang(v){
+  WZ.lang = v;
+  document.querySelectorAll('#wzLangSeg [data-wlang]').forEach(b=>b.classList.toggle('active', b.dataset.wlang === v));
+}
+function wzPickPost(v){
+  WZ.postMode = v;
+  document.querySelectorAll('#wzPostSeg [data-wpost]').forEach(b=>b.classList.toggle('active', b.dataset.wpost === v));
+}
+function wzPickLogo(input){
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    WZ.logoB64 = String(r.result).split(',')[1] || '';
+    WZ.logoName = f.name;
+    const prev = document.getElementById('wzLogoPrev');
+    prev.src = r.result; prev.classList.remove('hide');
+    document.getElementById('wzLogoLbl').textContent = '✅ ' + f.name;
+  };
+  r.readAsDataURL(f);
+}
+function wzClearLogo(){
+  WZ.logoB64 = ''; WZ.logoName = '';
+  document.getElementById('wzLogoFile').value = '';
+  document.getElementById('wzLogoPrev').classList.add('hide');
+  document.getElementById('wzLogoLbl').textContent = '📤 লোগো বেছে নিন';
+}
+
+function wzGo(step){
+  WZ.step = step;
+  for (let i=1;i<=5;i++) {
+    document.getElementById('wzStep' + i).classList.toggle('hide', i !== step);
+  }
+  document.querySelectorAll('#wzStepper .st-item').forEach(el => {
+    const s = +el.dataset.step;
+    el.classList.toggle('active', s === step);
+    el.classList.toggle('done', s < step);
+  });
+  if (step === 5) wzRenderSummary();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function wzVerifyGitHub(){
+  const tok = document.getElementById('wzGhToken').value.trim();
+  if (!tok) return toast('আগে GitHub Token পেস্ট করুন');
+  const btn = document.getElementById('btnVerifyGh');
+  btn.disabled = true; btn.textContent = '⏳ যাচাই হচ্ছে...';
+  try {
+    const u = await ghFetch('https://api.github.com/user', tok);
+    WZ.ghLogin = u.login;
+    WZ.ghAvatar = u.avatar_url || '';
+    const chip = document.getElementById('wzGhUser');
+    chip.innerHTML = `${WZ.ghAvatar ? `<img src="${esc(WZ.ghAvatar)}" alt="">` : ''}<div><b>✅ @${esc(u.login)} কানেক্টেড!</b><small style="display:block;color:#bbf7d0">${esc(u.name || 'GitHub Account Verified')}</small></div>`;
+    chip.classList.remove('hide');
+    toast(`✅ স্বাগতম, @${u.login}!`);
+    return true;
+  } catch (e) {
+    document.getElementById('wzGhUser').classList.add('hide');
+    toast('❌ টোকেন সঠিক নয়: ' + e.message, 3800);
+    return false;
+  } finally {
+    btn.disabled = false; btn.textContent = '🔍 GitHub টোকেন যাচাই করুন';
+  }
+}
+
+async function wzNext(from){
+  if (from === 1) {
+    const tok = document.getElementById('wzGhToken').value.trim();
+    if (!tok) return toast('GitHub Token দিন');
+    if (!WZ.ghLogin) {
+      const ok = await wzVerifyGitHub();
+      if (!ok) return;
+    }
+    if (WZ.repoMode === 'new') {
+      const rn = document.getElementById('wzNewRepoName').value.trim().replace(/[^a-zA-Z0-9._-]/g,'-');
+      if (!rn) return toast('নতুন রিপোর একটি নাম দিন');
+      document.getElementById('wzNewRepoName').value = rn;
+      WZ.targetRepo = `${WZ.ghLogin}/${rn}`;
+    } else {
+      const ex = document.getElementById('wzExistRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');
+      if (!ex.includes('/')) return toast('সঠিক ফরম্যাটে রিপো লিখুন (যেমন: username/repo)');
+      document.getElementById('wzExistRepo').value = ex;
+      WZ.targetRepo = ex;
+    }
+    wzGo(2);
+  } else if (from === 2) {
+    const pid = document.getElementById('wzFbPageId').value.trim();
+    const ptok = document.getElementById('wzFbToken').value.trim();
+    if (WZ.repoMode === 'new' && (!pid || !ptok)) {
+      return toast('নতুন রিপোর জন্য Page ID এবং Page Token দুটোই দিন');
+    }
+    if ((pid && !ptok) || (!pid && ptok)) {
+      return toast('Facebook আপডেট করতে হলে Page ID ও Token দুটোই দিন');
+    }
+    wzGo(3);
+  }
+}
+
+function wzRenderSummary(){
+  const fbOk = document.getElementById('wzFbPageId').value.trim() && document.getElementById('wzFbToken').value.trim();
+  const gemOk = Boolean(document.getElementById('wzGemini').value.trim());
+  const tgOk = Boolean(document.getElementById('wzTgToken').value.trim() && document.getElementById('wzTgChat').value.trim());
+  const site = document.getElementById('wzSite').value.trim() || '(ফাঁকা — পরে দেওয়া যাবে)';
+  const repoLabel = WZ.repoMode === 'new'
+    ? `নতুন Private: ${WZ.targetRepo}`
+    : `বিদ্যমান: ${WZ.targetRepo}`;
+  document.getElementById('wzSummary').innerHTML = `
+    <div class="wz-sum"><small>GitHub রিপো</small><b>${esc(repoLabel)}</b></div>
+    <div class="wz-sum"><small>Facebook পেজ</small><b>${fbOk ? '✅ দেওয়া হয়েছে' : (WZ.repoMode==='existing' ? '↺ আগেরটি থাকবে' : '❌ দেওয়া হয়নি')}</b></div>
+    <div class="wz-sum"><small>Gemini AI</small><b>${gemOk ? '✅ দেওয়া হয়েছে' : '⏭️ স্কিপ'}</b></div>
+    <div class="wz-sum"><small>Telegram বট</small><b>${tgOk ? '✅ দেওয়া হয়েছে' : '⏭️ স্কিপ'}</b></div>
+    <div class="wz-sum"><small>পেজের নাম</small><b>${esc(site)}</b></div>
+    <div class="wz-sum"><small>মোড ও সাইজ</small><b>${WZ.postMode==='auto'?'⚡ অটো':'✅ অনুমোদন'} · ${WZ.size}px</b></div>
+  `;
+}
+
+function _ckSet(id, state, title, detail){
+  const list = document.getElementById('wzChecklist');
+  let row = document.getElementById('ck-' + id);
+  if (!row) {
+    row = document.createElement('div');
+    row.id = 'ck-' + id;
+    list.appendChild(row);
+  }
+  const ico = state==='run'?'⏳':state==='ok'?'✅':state==='warn'?'⚠️':state==='err'?'❌':'•';
+  row.className = 'ck-row ' + state;
+  row.innerHTML = `<div class="ck-ico">${ico}</div><div class="ck-txt"><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</div>`;
+}
+
+async function _putSecret(repo, token, keyData, name, value){
+  const enc = await sealSecretValue(keyData.key, value);
+  await ghFetch(`https://api.github.com/repos/${repo}/actions/secrets/${name}`, token, {
+    method: 'PUT',
+    body: JSON.stringify({ encrypted_value: enc, key_id: keyData.key_id })
+  });
+}
+
+async function _upsertVar(repo, token, name, value){
+  try {
+    await ghFetch(`https://api.github.com/repos/${repo}/actions/variables/${name}`, token, {
+      method: 'PATCH',
+      body: JSON.stringify({ name, value })
+    });
+  } catch (e) {
+    if (e.status === 404) {
+      await ghFetch(`https://api.github.com/repos/${repo}/actions/variables`, token, {
+        method: 'POST',
+        body: JSON.stringify({ name, value })
+      });
+    } else throw e;
+  }
+}
+
+async function wzRunAutoSetup(){
+  if (WZ.running) return;
+  WZ.running = true;
+  const runBtn = document.getElementById('btnWzRun');
+  const doneBox = document.getElementById('wzDoneBox');
+  const list = document.getElementById('wzChecklist');
+  runBtn.disabled = true; runBtn.textContent = '⏳ সেটআপ চলছে...';
+  doneBox.classList.add('hide');
+  list.classList.remove('hide');
+  list.innerHTML = '';
+
+  const tok = document.getElementById('wzGhToken').value.trim();
+  const repo = WZ.targetRepo;
+  const fbId = document.getElementById('wzFbPageId').value.trim();
+  const fbTok = document.getElementById('wzFbToken').value.trim();
+  const gem = document.getElementById('wzGemini').value.trim();
+  const tgTok = document.getElementById('wzTgToken').value.trim();
+  const tgChat = document.getElementById('wzTgChat').value.trim();
+  const secretsToSave = [];
+  if (fbId && fbTok) { secretsToSave.push(['FB_PAGE_ID', fbId], ['FB_PAGE_TOKEN', fbTok]); }
+  if (gem) secretsToSave.push(['GEMINI_API_KEY', gem]);
+  if (tgTok && tgChat) { secretsToSave.push(['TELEGRAM_BOT_TOKEN', tgTok], ['TELEGRAM_CHAT_ID', tgChat]); }
+
+  try {
+    // 1. Load libsodium if encrypting secrets
+    if (secretsToSave.length) {
+      _ckSet('sodium', 'run', 'এনক্রিপশন ইঞ্জিন (libsodium) লোড হচ্ছে...', '');
+      await ensureSodium();
+      _ckSet('sodium', 'ok', 'এনক্রিপশন ইঞ্জিন প্রস্তুত', 'libsodium-wrappers@0.9.0');
+    }
+
+    // 2. Create repo from template OR verify existing
+    if (WZ.repoMode === 'new') {
+      const repoName = document.getElementById('wzNewRepoName').value.trim();
+      _ckSet('repo', 'run', 'Template থেকে নতুন Private রিপো তৈরি হচ্ছে...', repo);
+      try {
+        await ghFetch(`https://api.github.com/repos/${TEMPLATE_REPO}/generate`, tok, {
+          method: 'POST',
+          body: JSON.stringify({
+            owner: WZ.ghLogin,
+            name: repoName,
+            private: true,
+            description: 'Automated news card bot created with NewsCard Studio'
+          })
+        });
+      } catch (e) {
+        if (e.status === 422 && String(e.message).toLowerCase().includes('already')) {
+          throw new Error(`"${repoName}" নামে আগে থেকেই একটি রিপো আছে। পিছনে গিয়ে অন্য নাম দিন অথবা "আগের রিপো কানেক্ট" বেছে নিন।`);
+        }
+        throw e;
+      }
+      // Wait for GitHub to finish copying bot/config.json from template
+      let ready = false;
+      for (let i=0;i<14;i++) {
+        _ckSet('repo', 'run', 'নতুন রিপোর ফাইল প্রস্তুত হচ্ছে...', `চেষ্টা ${i+1}/14`);
+        try {
+          await ghFetch(`https://api.github.com/repos/${repo}/contents/bot/config.json?ref=main`, tok);
+          ready = true; break;
+        } catch { await sleep(1800); }
+      }
+      if (!ready) throw new Error('রিপো তৈরি হয়েছে, কিন্তু ফাইল এখনো প্রস্তুত হয়নি। কয়েক সেকেন্ড পর "আবার চেষ্টা করুন" চাপুন।');
+      _ckSet('repo', 'ok', 'Private রিপো তৈরি সম্পন্ন!', repo);
+      // Switch to existing so retry doesn't fail on already-exists
+      WZ.repoMode = 'existing';
+      document.getElementById('wzExistRepo').value = repo;
+    } else {
+      _ckSet('repo', 'run', 'বিদ্যমান রিপো যাচাই করা হচ্ছে...', repo);
+      await ghFetch(`https://api.github.com/repos/${repo}`, tok);
+      _ckSet('repo', 'ok', 'রিপো যাচাই সম্পন্ন!', repo);
+    }
+
+    // 3. Set Workflow permissions to write
+    _ckSet('perm', 'run', 'Actions পারমিশন (Read and write) সেট হচ্ছে...', '');
+    try {
+      await ghFetch(`https://api.github.com/repos/${repo}/actions/permissions/workflow`, tok, {
+        method: 'PUT',
+        body: JSON.stringify({ default_workflow_permissions: 'write', can_approve_pull_request_reviews: true })
+      });
+      _ckSet('perm', 'ok', 'Actions পারমিশন সেট সম্পন্ন', 'Read and write চালু হয়েছে');
+    } catch (e) {
+      _ckSet('perm', 'warn', 'Actions পারমিশন নিজে যাচাই করুন', 'GitHub → Settings → Actions → General → Read and write দিন (' + e.message + ')');
+    }
+
+    // 4. Encrypt & upload secrets
+    if (secretsToSave.length) {
+      _ckSet('sec', 'run', 'সিক্রেট এনক্রিপ্ট ও সেভ হচ্ছে...', `${secretsToSave.length}টি সিক্রেট`);
+      const keyData = await ghFetch(`https://api.github.com/repos/${repo}/actions/secrets/public-key`, tok);
+      for (const [k, v] of secretsToSave) {
+        await _putSecret(repo, tok, keyData, k, v);
+      }
+      _ckSet('sec', 'ok', `${secretsToSave.length}টি সিক্রেট এনক্রিপ্ট হয়ে সেভ হয়েছে!`, secretsToSave.map(x=>x[0]).join(', '));
+    } else {
+      _ckSet('sec', 'warn', 'নতুন কোনো সিক্রেট দেওয়া হয়নি', 'আগের সেভ করা সিক্রেট অপরিবর্তিত থাকবে');
+    }
+
+    // 5. Save POST_MODE variable
+    _ckSet('var', 'run', 'POST_MODE ভ্যারিয়েবল সেভ হচ্ছে...', WZ.postMode);
+    await _upsertVar(repo, tok, 'POST_MODE', WZ.postMode);
+    _ckSet('var', 'ok', `POST_MODE = ${WZ.postMode} সেভ সম্পন্ন`, '');
+
+    // 6. Update bot/config.json with fresh sha
+    _ckSet('cfg', 'run', 'ব্র্যান্ড সেটিংস (bot/config.json) আপডেট হচ্ছে...', '');
+    const cfgFile = await ghFetch(`https://api.github.com/repos/${repo}/contents/bot/config.json?ref=main&t=${Date.now()}`, tok);
+    const cfg = JSON.parse(b64DecodeUtf8(cfgFile.content));
+    const siteVal = document.getElementById('wzSite').value.trim();
+    const tagVal = document.getElementById('wzTag').value.trim() || 'সর্বশেষ';
+    cfg.site_text = siteVal;
+    cfg.card_tag = tagVal;
+    cfg.auto_card_tag = document.getElementById('wzAutoTag').value === 'true';
+    cfg.size = WZ.size;
+    cfg.colors = WZ.colors ? [...WZ.colors] : null;
+    cfg.language_mode = WZ.lang;
+    await ghFetch(`https://api.github.com/repos/${repo}/contents/bot/config.json`, tok, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: 'Initial branding setup via NewsCard Studio Wizard',
+        content: b64EncodeUtf8(JSON.stringify(cfg, null, 2)),
+        sha: cfgFile.sha,
+        branch: 'main'
+      })
+    });
+    _ckSet('cfg', 'ok', 'ব্র্যান্ড সেটিংস সেভ সম্পন্ন!', siteVal || 'ডিফল্ট');
+
+    // 7. Upload logo.png if chosen
+    if (WZ.logoB64) {
+      _ckSet('logo', 'run', 'লোগো (logo.png) আপলোড হচ্ছে...', WZ.logoName);
+      let logoSha = null;
+      try {
+        const ex = await ghFetch(`https://api.github.com/repos/${repo}/contents/logo.png?ref=main`, tok);
+        logoSha = ex.sha;
+      } catch {}
+      const body = { message: 'Upload logo.png via NewsCard Studio Wizard', content: WZ.logoB64, branch: 'main' };
+      if (logoSha) body.sha = logoSha;
+      await ghFetch(`https://api.github.com/repos/${repo}/contents/logo.png`, tok, {
+        method: 'PUT', body: JSON.stringify(body)
+      });
+      _ckSet('logo', 'ok', 'লোগো আপলোড সম্পন্ন!', 'logo.png');
+    }
+
+    // 8. Save credentials locally
+    S.repo = repo; S.token = tok; S.brand = siteVal;
+    localStorage.setItem('ns_repo', repo);
+    localStorage.setItem('ns_token', tok);
+    localStorage.setItem('ns_brand', siteVal);
+    applyHeaderBrand(siteVal);
+
+    // 9. Trigger check-setup.yml verification
+    _ckSet('chk', 'run', 'সেটআপ যাচাই (check-setup.yml) চালু হচ্ছে...', '');
+    try {
+      await ghFetch(`https://api.github.com/repos/${repo}/actions/workflows/check-setup.yml/dispatches`, tok, {
+        method: 'POST', body: JSON.stringify({ ref: 'main' })
+      });
+      _ckSet('chk', 'ok', 'সেটআপ যাচাই রান শুরু হয়েছে!', '~২০ সেকেন্ডে Facebook / AI / Telegram চেক শেষ হবে');
+    } catch (e) {
+      _ckSet('chk', 'warn', 'স্বয়ংক্রিয় যাচাই চালু করা যায়নি', e.message);
+    }
+
+    document.getElementById('wzVerifyRunLink').href = `https://github.com/${repo}/actions`;
+    document.getElementById('wzDoneDesc').textContent = `রিপো "${repo}" প্রস্তুত! এখন কন্ট্রোল প্যানেল থেকে আপনার সব খবর, কার্ড ও সেটিংস ম্যানেজ করুন।`;
+    doneBox.classList.remove('hide');
+    // Wipe sensitive inputs from DOM after success
+    ['wzFbToken','wzGemini','wzTgToken'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+    toast('🎉 অটো সেটআপ সফলভাবে সম্পন্ন হয়েছে!', 4200);
+  } catch (e) {
+    _ckSet('err', 'err', 'সেটআপ থেমে গেছে', e.message || String(e));
+    toast('❌ ' + (e.message || e), 4500);
+  } finally {
+    WZ.running = false;
+    runBtn.disabled = false; runBtn.textContent = '🚀 অটো সেটআপ শুরু করুন';
+  }
+}
+
+function wzFinishToPanel(){
+  document.getElementById('viewWizard').classList.add('hide');
+  document.getElementById('btnBackPanel').classList.add('hide');
+  showApp(true);
+}
+
+/* ===========================
+   QUICK SECRET UPDATE MODAL
+   =========================== */
+function openSecretModal(){
+  ['smFbId','smFbTok','smGem','smTgTok','smTgChat'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('secretModal').classList.remove('hide');
+}
+function closeSecretModal(){
+  document.getElementById('secretModal').classList.add('hide');
+}
+async function saveQuickSecrets(){
+  const pairs = [
+    ['FB_PAGE_ID', document.getElementById('smFbId').value.trim()],
+    ['FB_PAGE_TOKEN', document.getElementById('smFbTok').value.trim()],
+    ['GEMINI_API_KEY', document.getElementById('smGem').value.trim()],
+    ['TELEGRAM_BOT_TOKEN', document.getElementById('smTgTok').value.trim()],
+    ['TELEGRAM_CHAT_ID', document.getElementById('smTgChat').value.trim()]
+  ].filter(([,v]) => Boolean(v));
+  if (!pairs.length) return toast('অন্তত একটি সিক্রেট মান দিন');
+  const btn = document.getElementById('btnSaveSecrets');
+  btn.disabled = true; btn.textContent = 'এনক্রিপ্ট হচ্ছে...';
+  try {
+    await ensureSodium();
+    const keyData = await api('/actions/secrets/public-key');
+    for (const [k, v] of pairs) {
+      await _putSecret(S.repo, S.token, keyData, k, v);
+    }
+    toast(`✅ ${pairs.length}টি সিক্রেট নিরাপদে আপডেট হয়েছে!`, 3500);
+    closeSecretModal();
+  } catch (e) {
+    toast('❌ ' + e.message, 4200);
+  } finally {
+    btn.disabled = false; btn.textContent = '🔐 এনক্রিপ্ট ও সেভ করুন';
+  }
+}
+
+/* ===========================
+   MAIN CONTROL PANEL
+   =========================== */
+function showApp(connected){
+  document.getElementById('viewWizard').classList.toggle('hide', connected);
+  document.getElementById('btnBackPanel').classList.add('hide');
+  document.getElementById('bottomNav').classList.toggle('hide', !connected);
+  document.getElementById('btnRefresh').classList.toggle('hide', !connected);
+  if (connected) {
+    document.getElementById('accRepo').textContent = S.repo;
+    document.getElementById('accRepoLink').href = `https://github.com/${S.repo}`;
+    applyHeaderBrand(S.brand);
+    switchTab('approve');
+    refreshAll();
+  } else {
+    ['viewApprove','viewFeed','viewControl','viewSettings','viewAccount'].forEach(id=>document.getElementById(id).classList.add('hide'));
+    applyHeaderBrand('');
+    showWizard(false);
+  }
+}
+
+function switchTab(name){
+  exitSelMode();
+  ['approve','feed','control','settings','account'].forEach(t=>{
+    document.getElementById('view' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hide', t !== name);
+  });
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active', b.dataset.tab === name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function logout(){
+  if (!confirm('ব্রাউজার থেকে সংযুক্ত টোকেন মুছে ডিসকানেক্ট করবেন? (আপনার GitHub রিপো ও Secrets সুরক্ষিত থাকবে)')) return;
+  localStorage.removeItem('ns_token');
+  localStorage.removeItem('ns_repo');
+  localStorage.removeItem('ns_brand');
+  S.token = ''; S.repo = ''; S.brand = ''; S.cfg = null;
+  WZ.ghLogin = '';
+  showApp(false);
+}
+
+async function refreshAll(){
+  document.getElementById('subStatus').textContent = 'আপডেট হচ্ছে...';
+  try {
+    await Promise.all([loadIssues(), loadLocalFeed(), loadStatus(), loadConfig(), loadLogo(), loadRuns()]);
+    document.getElementById('subStatus').textContent = (S.mode === 'auto' ? 'অটো মোড চালু' : 'অনুমোদন মোড চালু') + ' · ' + APP_VERSION;
+  } catch (e) {
+    toast('⚠️ ' + e.message, 3500);
+    document.getElementById('subStatus').textContent = 'রিফ্রেশ ব্যর্থ';
+  }
+}
+
+/* Issues & private card image loading */
+async function loadIssues(){
+  const list = document.getElementById('issueList');
+  const items = await api('/issues?state=open&per_page=30');
+  S.issues = (items || []).filter(i => !i.pull_request && !(i.labels||[]).some(l=>l.name==='reject'));
+  const badge = document.getElementById('pendingBadge');
+  badge.textContent = S.issues.length;
+  badge.classList.toggle('hide', S.issues.length === 0);
+  document.getElementById('stPending').textContent = `${S.issues.length} টি`;
+  ISSUE_SEL = new Set([...ISSUE_SEL].filter(n => S.issues.some(i => i.number === n)));
+  const ih = document.getElementById('issueHint');
+  if (ih) ih.classList.toggle('hide', S.issues.length === 0);
+  _syncFloatBar();
+
+  if (!S.issues.length) {
+    list.innerHTML = `<div class="box empty"><div class="big">🎉</div><b>কোনো অপেক্ষমাণ কার্ড নেই</b><p style="margin-top:6px">নতুন খবর দেখতে ওপরে "⚡ এখনই কার্ড বানান" চাপুন।</p></div>`;
+    return;
+  }
+
+  list.innerHTML = S.issues.map(it => {
+    const body = it.body || '';
+    const imgMatch = body.match(/blob\/cards\/cards\/([^?)"\s]+)/);
+    const fname = imgMatch ? imgMatch[1] : '';
+    const srcMatch = body.match(/\*\*সূত্র:\*\*\s*([^\n*]+)/);
+    const vMatch = body.match(/\*\*ভাইরাল স্কোর:\*\*\s*([^\n*]+)/);
+    const linkMatch = body.match(/\*\*লিংক:\*\*\s*(\S+)/);
+    const capMatch = body.match(/```\n([\s\S]*?)```/);
+    const vscore = vMatch ? vMatch[1].trim() : '';
+    const source = srcMatch ? srcMatch[1].trim() : '';
+    const link = linkMatch ? linkMatch[1].trim() : '';
+    const cap = capMatch ? capMatch[1].trim() : '';
+    const dt = new Date(it.created_at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const hasApprove = (it.labels||[]).some(l=>l.name==='approve');
+    const isSafety = (it.labels||[]).some(l=>l.name==='safety-review') || body.includes('সেফটি রিভিউ');
+    const isAI = body.includes('AI রিরাইট');
+    return `
+      <article class="news-card ${ISSUE_SEL.has(it.number)?'selected':''}" id="issue-${it.number}" data-seltype="issue" data-selkey="${it.number}" ${isSafety?'style="border-color:#d97706"':''}>
+        <div class="sel-tick">✓</div>
+        <div class="news-img-wrap" id="imgwrap-${it.number}" data-fname="${esc(fname)}">
+          <div class="news-img-loading">🖼️ ছবি লোড হচ্ছে...</div>
+        </div>
+        <div class="news-body">
+          <h3 class="news-title">${esc(it.title.replace(/^\[(অনুমোদন|সেফটি রিভিউ)\]\s*/,''))}</h3>
+          <div class="news-meta">
+            <span class="pill gold">#${it.number}</span>
+            ${isSafety ? `<span class="pill warn">⚠️ সেফটি রিভিউ</span>` : ''}
+            ${isAI ? `<span class="pill ok">✨ AI রিরাইট</span>` : ''}
+            ${vscore ? `<span class="pill warn">🔥 ${esc(vscore)}</span>` : ''}
+            ${source ? `<span>📰 ${esc(source)}</span>` : ''}
+            <span>🕒 ${esc(dt)}</span>
+            ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">মূল খবর ↗</a>` : ''}
+            ${hasApprove ? `<span class="pill ok">পোস্ট হচ্ছে...</span>` : ''}
+          </div>
+          ${cap ? `<div class="news-cap">${esc(cap)}</div>` : ''}
+          <div class="btn-row" style="margin-bottom:8px">
+            <button class="btn ghost" style="padding:9px 10px;font-size:.84rem" onclick="openEditor(${it.number})">✂️ ক্রপ / এডিট</button>
+            <button class="btn ghost" style="padding:9px 10px;font-size:.84rem" onclick="downloadCard(${it.number},'${esc(fname)}')">⬇️ ডাউনলোড</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn green" ${hasApprove?'disabled':''} onclick="reviewIssue(${it.number},'approve')">✅ পোস্ট করুন</button>
+            <button class="btn red" onclick="reviewIssue(${it.number},'reject')">❌ বাদ দিন</button>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  S.issues.forEach(it => {
+    const wrap = document.getElementById(`imgwrap-${it.number}`);
+    const fname = wrap ? wrap.dataset.fname : '';
+    if (!fname) {
+      if (wrap) wrap.innerHTML = `<div class="news-img-loading">ছবি পাওয়া যায়নি</div>`;
+      return;
+    }
+    loadPrivateCardImage(it.number, fname);
+  });
+}
+
+async function downloadCard(num, fname){
+  if (!fname) return toast('এই কার্ডের ছবি এখনো পাওয়া যায়নি');
+  try {
+    let url = S.imgUrls[fname];
+    if (!url) {
+      const res = await api(`/contents/cards/${encodeURIComponent(fname)}?ref=cards`, {
+        accept: 'application/vnd.github.raw',
+        raw: true
+      });
+      const blob = await res.blob();
+      url = URL.createObjectURL(blob);
+      S.imgUrls[fname] = url;
+    }
+    const slug = slugifyBrand((S.cfg && S.cfg.site_text) || S.brand);
+    const outName = `${slug}-${num}.jpg`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = outName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`⬇️ ${outName} ডাউনলোড হয়েছে!`);
+  } catch (e) {
+    toast('❌ ডাউনলোড হয়নি: ' + e.message, 3500);
+  }
+}
+
+async function loadPrivateCardImage(num, fname){
+  const wrap = document.getElementById(`imgwrap-${num}`);
+  try {
+    let url = S.imgUrls[fname];
+    if (!url) {
+      const res = await api(`/contents/cards/${encodeURIComponent(fname)}?ref=cards`, {
+        accept: 'application/vnd.github.raw',
+        raw: true
+      });
+      const blob = await res.blob();
+      url = URL.createObjectURL(blob);
+      S.imgUrls[fname] = url;
+    }
+    if (wrap) wrap.innerHTML = `<img src="${url}" alt="News card #${num}" loading="lazy">`;
+  } catch (e) {
+    if (wrap) wrap.innerHTML = `<div class="news-img-loading">ছবি লোড হয়নি (${esc(e.message)})</div>`;
+  }
+}
+
+async function deleteFileOnCards(fname){
+  if (!fname) return;
+  try {
+    const meta = await api(`/contents/cards/${encodeURIComponent(fname)}?ref=cards`);
+    await api(`/contents/cards/${encodeURIComponent(fname)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ message:`Delete rejected card ${fname}`, sha:meta.sha, branch:'cards' })
+    });
+    delete S.imgUrls[fname];
+  } catch {}
+}
+
+async function deleteIssueGraphQL(nodeId){
+  if (!nodeId) return false;
+  try {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + S.token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        query: 'mutation($id:ID!){deleteIssue(input:{issueId:$id}){clientMutationId}}',
+        variables: { id: nodeId }
+      })
+    });
+    if (!res.ok) return false;
+    const j = await res.json();
+    return !j.errors;
+  } catch { return false; }
+}
+
+let ISSUE_SEL = new Set();
+
+async function bulkDeleteIssues(){
+  const nums = [...ISSUE_SEL];
+  if (!nums.length) return;
+  if (!confirm(`নির্বাচিত ${nums.length}টি কার্ড ও তাদের ছবি GitHub থেকে স্থায়ীভাবে মুছে ফেলবেন?`)) return;
+  const delBtn = document.getElementById('sfDelBtn');
+  if (delBtn) { delBtn.disabled = true; delBtn.textContent = `মুছছে (${nums.length})...`; }
+  let done = 0;
+  for (const num of nums) {
+    try {
+      const it = S.issues.find(i => i.number === num);
+      const body = (it && it.body) || '';
+      const imgMatch = body.match(/blob\/cards\/cards\/([^?)"\s]+)/);
+      const fname = imgMatch ? imgMatch[1] : '';
+      if (fname) {
+        await deleteFileOnCards(fname);
+        const base = fname.replace(/\.[^.]+$/, '');
+        for (const ext of ['.jpg','.webp','.png','.avif']) {
+          await deleteFileOnCards(`raw-${base}${ext}`);
+        }
+      }
+      let deleted = false;
+      if (it && it.node_id) deleted = await deleteIssueGraphQL(it.node_id);
+      if (!deleted) {
+        await api(`/issues/${num}/labels`, { method:'POST', body:JSON.stringify({labels:['reject']}) });
+        await api(`/issues/${num}`, { method:'PATCH', body:JSON.stringify({state:'closed'}) });
+      }
+      S.issues = S.issues.filter(i => i.number !== num);
+      ISSUE_SEL.delete(num);
+      const card = document.getElementById(`issue-${num}`);
+      if (card) card.remove();
+      done++;
+    } catch {}
+  }
+  const badge = document.getElementById('pendingBadge');
+  badge.textContent = S.issues.length;
+  badge.classList.toggle('hide', S.issues.length === 0);
+  document.getElementById('stPending').textContent = `${S.issues.length} টি`;
+  _syncFloatBar();
+  if (!S.issues.length) loadIssues();
+  toast(`🗑️ ${done}টি কার্ড GitHub থেকে মুছে ফেলা হয়েছে!`, 3200);
+}
+
+async function reviewIssue(num, label){
+  const card = document.getElementById(`issue-${num}`);
+  if (card) card.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try {
+    if (label === 'reject') {
+      const it = S.issues.find(i => i.number === num);
+      const body = (it && it.body) || '';
+      const imgMatch = body.match(/blob\/cards\/cards\/([^?)"\s]+)/);
+      const fname = imgMatch ? imgMatch[1] : '';
+      if (fname) {
+        await deleteFileOnCards(fname);
+        const base = fname.replace(/\.[^.]+$/, '');
+        for (const ext of ['.jpg','.webp','.png','.avif']) {
+          await deleteFileOnCards(`raw-${base}${ext}`);
+        }
+      }
+      let deleted = false;
+      if (it && it.node_id) deleted = await deleteIssueGraphQL(it.node_id);
+      if (!deleted) {
+        await api(`/issues/${num}/labels`, { method:'POST', body:JSON.stringify({labels:['reject']}) });
+        await api(`/issues/${num}`, { method:'PATCH', body:JSON.stringify({state:'closed'}) });
+      }
+      S.issues = S.issues.filter(i => i.number !== num);
+      if (card) card.remove();
+      const badge = document.getElementById('pendingBadge');
+      badge.textContent = S.issues.length;
+      badge.classList.toggle('hide', S.issues.length === 0);
+      document.getElementById('stPending').textContent = `${S.issues.length} টি`;
+      if (!S.issues.length) loadIssues();
+      toast(deleted ? `🗑️ #${num} ও এর ছবি GitHub থেকে পুরোপুরি মুছে ফেলা হয়েছে!` : `🗑️ #${num} বাতিল ও ছবি মুছে ফেলা হয়েছে!`, 3200);
+    } else {
+      await api(`/issues/${num}/labels`, { method:'POST', body:JSON.stringify({labels:[label]}) });
+      toast(`✅ #${num} অনুমোদন হয়েছে — ১ মিনিটে পেজে পোস্ট হবে!`);
+      const meta = card && card.querySelector('.news-meta');
+      if (meta && !meta.querySelector('.pill.ok')) {
+        meta.insertAdjacentHTML('beforeend', `<span class="pill ok">পোস্ট হচ্ছে...</span>`);
+      }
+    }
+  } catch (e) {
+    toast('❌ ' + e.message, 3500);
+    if (card) card.querySelectorAll('button').forEach(b=>b.disabled=false);
+  }
+}
+
+/* Status, Mode & Pause/Resume */
+function updatePeakBanner(){
+  const el = document.getElementById('peakStatus');
+  if (!el) return;
+  const now = new Date();
+  const bdMs = now.getTime() + (now.getTimezoneOffset() + 360) * 60000;
+  const bd = new Date(bdMs);
+  const cur = bd.getHours() * 60 + bd.getMinutes();
+  const wins = [
+    [480,630,'সকালের পিক (০৮:০০–১০:৩০)'],
+    [750,870,'দুপুরের পিক (১২:৩০–০২:৩০)'],
+    [1050,1170,'সন্ধ্যার পিক (০৫:৩০–০৭:৩০)'],
+    [1230,1410,'রাতের মেগা পিক (০৮:৩০–১১:৩০)']
+  ];
+  const hit = wins.find(w => cur >= w[0] && cur <= w[1]);
+  if (hit) el.innerHTML = `<span style="color:#86efac">● এখন পিক টাইম চলছে:</span> ${hit[2]}`;
+  else {
+    const next = wins.find(w => cur < w[0]) || wins[0];
+    el.innerHTML = `<span style="color:#fcd34d">● এখন অফ-পিক সময়</span> — পরের পিক: ${next[2]}`;
+  }
+}
+
+async function loadStatus(){
+  updatePeakBanner();
+  try {
+    const v = await api('/actions/variables/POST_MODE');
+    S.mode = (v && v.value === 'auto') ? 'auto' : 'approve';
+  } catch { S.mode = 'approve'; }
+  document.getElementById('modeApprove').classList.toggle('active', S.mode === 'approve');
+  document.getElementById('modeAuto').classList.toggle('active', S.mode === 'auto');
+  document.getElementById('stMode').innerHTML = S.mode === 'auto'
+    ? '<span style="color:var(--gold)">⚡ অটো</span>'
+    : '<span style="color:#86efac">✅ অনুমোদন</span>';
+
+  const wfs = await api('/actions/workflows');
+  const runWf = (wfs.workflows || []).find(w => w.path.endsWith('/run.yml'));
+  if (runWf) {
+    S.runWfId = runWf.id;
+    S.runWfState = runWf.state;
+    const on = runWf.state === 'active';
+    document.getElementById('stBot').innerHTML = on
+      ? '<span style="color:#86efac">▶️ চালু</span>'
+      : '<span style="color:#fda4af">⏸️ বন্ধ</span>';
+    document.getElementById('btnResume').disabled = on;
+    document.getElementById('btnPause').disabled = !on;
+  }
+}
+
+async function setMode(mode){
+  try {
+    await _upsertVar(S.repo, S.token, 'POST_MODE', mode);
+    S.mode = mode;
+    toast(mode === 'auto' ? '⚡ অটো মোড চালু হয়েছে' : '✅ অনুমোদন মোড চালু হয়েছে');
+    loadStatus();
+    document.getElementById('subStatus').textContent = (mode === 'auto' ? 'অটো মোড চালু' : 'অনুমোদন মোড চালু') + ' · ' + APP_VERSION;
+  } catch (e) {
+    toast('❌ মোড বদলায়নি: ' + e.message, 3500);
+  }
+}
+
+async function setBotEnabled(enable){
+  if (!S.runWfId) return toast('Workflow খুঁজে পাওয়া যায়নি');
+  try {
+    await api(`/actions/workflows/${S.runWfId}/${enable?'enable':'disable'}`, {method:'PUT'});
+    toast(enable ? '▶️ বট আবার চালু হয়েছে!' : '⏸️ বট সাময়িকভাবে বন্ধ রাখা হয়েছে');
+    loadStatus();
+  } catch (e) {
+    toast('❌ ' + e.message, 3500);
+  }
+}
+
+async function triggerWorkflow(file, msg, inputs){
+  try {
+    const body = { ref:'main' };
+    if (inputs) body.inputs = inputs;
+    await api(`/actions/workflows/${file}/dispatches`, {
+      method: 'POST',
+      body: JSON.stringify(body)
+    });
+    toast('🚀 ' + msg, 3200);
+    setTimeout(loadRuns, 3000);
+  } catch (e) {
+    toast('❌ ' + e.message, 3500);
+  }
+}
+
+async function loadRuns(){
+  const box = document.getElementById('runList');
+  const data = await api('/actions/runs?per_page=8');
+  const runs = data.workflow_runs || [];
+  if (!runs.length) { box.innerHTML = '<p>কোনো রান পাওয়া যায়নি।</p>'; return; }
+  box.innerHTML = runs.map(r => {
+    const dt = new Date(r.created_at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    let pill = '<span class="pill warn">⏳ চলছে</span>';
+    if (r.status === 'completed') {
+      pill = r.conclusion === 'success'
+        ? '<span class="pill ok">✅ সফল</span>'
+        : `<span class="pill bad">❌ ${esc(r.conclusion||'ব্যর্থ')}</span>`;
+    }
+    return `<div class="run-item">
+      <div><b>${esc(r.name)}</b><small>${esc(dt)} · ${esc(r.event)}</small></div>
+      <a href="${esc(r.html_url)}" target="_blank" rel="noopener">${pill}</a>
+    </div>`;
+  }).join('');
+}
+
+/* Settings (bot/config.json) */
+async function loadConfig(){
+  const f = await api(`/contents/bot/config.json?ref=main&t=${Date.now()}`);
+  S.cfgSha = f.sha;
+  S.cfg = JSON.parse(b64DecodeUtf8(f.content));
+  const c = S.cfg;
+  S.brand = c.site_text || '';
+  localStorage.setItem('ns_brand', S.brand);
+  applyHeaderBrand(S.brand);
+
+  pickSize(c.size || 1350, true);
+  document.getElementById('cfgLayout').value = c.layout ?? 0;
+  document.getElementById('cfgFrame').value = c.frame ?? 0;
+  document.getElementById('cfgSite').value = c.site_text || '';
+  document.getElementById('cfgTag').value = c.card_tag || '';
+  document.getElementById('tglAutoTag').classList.toggle('on', c.auto_card_tag !== false);
+  document.getElementById('cfgHash').value = c.hashtags || '';
+  document.getElementById('tglDesc').classList.toggle('on', c.include_description !== false);
+  pickLink(c.link_placement || 'none', true);
+  document.getElementById('cfgMaxDay').value = c.max_posts_per_day ?? 12;
+  document.getElementById('cfgMaxRun').value = c.max_cards_per_run ?? 3;
+  document.getElementById('tglSched').classList.toggle('on', c.smart_schedule !== false);
+  document.getElementById('tglLow').classList.toggle('on', c.skip_low_value !== false);
+  document.getElementById('tglCap').classList.toggle('on', c.smart_caption !== false);
+  document.getElementById('tglTag').classList.toggle('on', c.smart_hashtags !== false);
+  document.getElementById('tglAI').classList.toggle('on', c.ai_caption !== false);
+  document.getElementById('tglAIHead').classList.toggle('on', c.ai_rewrite_headline !== false);
+  document.getElementById('tglSafe').classList.toggle('on', c.safety_guard !== false);
+  pickLang(c.language_mode || 'bn', true);
+  document.getElementById('cfgBlocked').value = Array.isArray(c.blocked_words) ? c.blocked_words.join(', ') : (c.blocked_words || '');
+  document.getElementById('cfgGap').value = c.min_post_gap_minutes ?? 90;
+  document.getElementById('cfgAutoRun').value = c.max_auto_per_run ?? 1;
+  renderSwatches();
+  renderSources();
+}
+
+function pickSize(sz, silent){
+  if (S.cfg) S.cfg.size = sz;
+  document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active', +b.dataset.size === sz));
+  const label = sz === 1080 ? '১:১ (1080)' : sz === 1920 ? '৯:১৬ (1920)' : '৪:৫ (1350)';
+  document.getElementById('stSize').textContent = label;
+  if (!silent) toast(`সাইজ নির্বাচিত: ${label} — সেভ করতে ভুলবেন না`);
+}
+
+function renderSources(){
+  const box = document.getElementById('srcList');
+  const dis = new Set(S.cfg.disabled_sources || []);
+  box.innerHTML = (S.cfg.sources || []).map(src => {
+    const on = !dis.has(src.id);
+    const hint = SOURCE_HINTS[src.id] || '';
+    return `<div class="src-item">
+      <div class="src-info">
+        <b>${esc(src.name)} ${hint ? `<span class="pill" style="font-size:.7rem;margin-left:4px">${esc(hint)}</span>` : ''}</b>
+        <small>${esc(src.id)}</small>
+      </div>
+      <button type="button" class="toggle ${on?'on':''}" aria-label="${esc(src.name)}" onclick="toggleSource('${esc(src.id)}',this)"></button>
+    </div>`;
+  }).join('');
+}
+
+function pickLang(val, silent){
+  if (S.cfg) S.cfg.language_mode = val;
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('active', b.dataset.lang === val));
+  if (!silent) toast('ভাষা সেটিং আপডেট হয়েছে — সেভ করতে ভুলবেন না');
+}
+function toggleBool(key, el){
+  if (!S.cfg) return;
+  const on = !(S.cfg[key] !== false);
+  S.cfg[key] = on;
+  el.classList.toggle('on', on);
+}
+function toggleDesc(el){
+  if (!S.cfg) return;
+  const on = !(S.cfg.include_description !== false);
+  S.cfg.include_description = on;
+  el.classList.toggle('on', on);
+}
+function pickLink(val, silent){
+  if (S.cfg) S.cfg.link_placement = val;
+  document.querySelectorAll('[data-link]').forEach(b=>b.classList.toggle('active', b.dataset.link === val));
+  if (!silent) toast('লিংক সেটিং আপডেট হয়েছে — সেভ করতে ভুলবেন না');
+}
+function toggleSource(id, el){
+  const set = new Set(S.cfg.disabled_sources || []);
+  if (set.has(id)) set.delete(id); else set.add(id);
+  S.cfg.disabled_sources = [...set];
+  el.classList.toggle('on', !set.has(id));
+}
+
+async function saveConfig(){
+  if (!S.cfg) return;
+  const btn = document.getElementById('btnSaveCfg');
+  btn.disabled = true; btn.textContent = 'সেভ হচ্ছে...';
+  S.cfg.layout = +document.getElementById('cfgLayout').value;
+  S.cfg.frame = +document.getElementById('cfgFrame').value;
+  S.cfg.site_text = document.getElementById('cfgSite').value.trim();
+  S.cfg.card_tag = document.getElementById('cfgTag').value.trim();
+  S.cfg.hashtags = document.getElementById('cfgHash').value.trim();
+  S.cfg.max_posts_per_day = Math.max(1, +document.getElementById('cfgMaxDay').value || 12);
+  S.cfg.max_cards_per_run = Math.max(1, +document.getElementById('cfgMaxRun').value || 3);
+  S.cfg.min_post_gap_minutes = Math.max(15, +document.getElementById('cfgGap').value || 90);
+  S.cfg.max_auto_per_run = Math.max(1, +document.getElementById('cfgAutoRun').value || 1);
+  S.cfg.blocked_words = document.getElementById('cfgBlocked').value.split(',').map(s=>s.trim()).filter(Boolean);
+  try {
+    const fresh = await api(`/contents/bot/config.json?ref=main&t=${Date.now()}`);
+    S.cfgSha = fresh.sha || S.cfgSha;
+    const res = await api('/contents/bot/config.json', {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: 'Update config.json via NewsCard Studio Panel',
+        content: b64EncodeUtf8(JSON.stringify(S.cfg, null, 2)),
+        sha: S.cfgSha,
+        branch: 'main'
+      })
+    });
+    S.cfgSha = res.content.sha;
+    S.brand = S.cfg.site_text || '';
+    localStorage.setItem('ns_brand', S.brand);
+    applyHeaderBrand(S.brand);
+    toast('✅ সেটিংস সেভ হয়েছে! পরের রান থেকে কার্যকর হবে।', 3000);
+  } catch (e) {
+    toast('❌ সেভ হয়নি: ' + e.message, 3800);
+    await loadConfig();
+  } finally {
+    btn.disabled = false; btn.textContent = '💾 সেটিংস সেভ করুন';
+  }
+}
+
+/* Logo upload/remove */
+async function loadLogo(){
+  const img = document.getElementById('logoPreview');
+  const del = document.getElementById('btnDelLogo');
+  try {
+    const meta = await api('/contents/logo.png?ref=main');
+    S.logoSha = meta.sha;
+    const raw = await api('/contents/logo.png?ref=main', {accept:'application/vnd.github.raw', raw:true});
+    const blob = await raw.blob();
+    img.src = URL.createObjectURL(blob);
+    img.classList.remove('hide');
+    del.disabled = false;
+  } catch {
+    S.logoSha = null;
+    img.classList.add('hide');
+    del.disabled = true;
+  }
+}
+
+async function uploadLogo(input){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const b64 = String(reader.result).split(',')[1];
+    try {
+      const body = { message: 'Upload logo.png via NewsCard Studio Panel', content: b64, branch: 'main' };
+      if (S.logoSha) body.sha = S.logoSha;
+      const res = await api('/contents/logo.png', { method:'PUT', body: JSON.stringify(body) });
+      S.logoSha = res.content.sha;
+      toast('✅ লোগো আপলোড হয়েছে!');
+      loadLogo();
+    } catch (e) {
+      toast('❌ লোগো আপলোড হয়নি: ' + e.message, 3800);
+    } finally { input.value = ''; }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function removeLogo(){
+  if (!S.logoSha || !confirm('লোগোটি সরিয়ে ফেলবেন?')) return;
+  try {
+    await api('/contents/logo.png', {
+      method: 'DELETE',
+      body: JSON.stringify({ message:'Remove logo.png via NewsCard Studio Panel', sha:S.logoSha, branch:'main' })
+    });
+    S.logoSha = null;
+    toast('🗑️ লোগো সরানো হয়েছে');
+    loadLogo();
+  } catch (e) {
+    toast('❌ ' + e.message, 3500);
+  }
+}
+
+/* Card Photo Crop / Replace / Caption Editor */
+let ED = { num: null, issue: null, fname: '', img: null, changedImg: false };
+
+async function openEditor(num){
+  const it = S.issues.find(i => i.number === num);
+  if (!it) return;
+  ED = { num, issue: it, fname: '', img: null, changedImg: false };
+  const body = it.body || '';
+  const imgMatch = body.match(/blob\/cards\/cards\/([^?)"\s]+)/);
+  ED.fname = imgMatch ? imgMatch[1] : '';
+  const capMatch = body.match(/```\r?\n([\s\S]*?)\r?\n```/);
+  document.getElementById('inEditCap').value = capMatch ? capMatch[1].trim() : '';
+  setCrop(0,0,0,0);
+  document.getElementById('cropCanvas').classList.add('hide');
+  document.getElementById('cropHint').classList.remove('hide');
+  document.getElementById('cropHint').textContent = 'মূল ছবি লোড হচ্ছে...';
+  document.getElementById('editModal').classList.remove('hide');
+
+  if (ED.fname) {
+    const base = ED.fname.replace(/\.[^.]+$/, '');
+    for (const rf of [`raw-${base}.jpg`, `raw-${base}.webp`, `raw-${base}.png`, `raw-${base}.avif`]) {
+      try {
+        const res = await api(`/contents/cards/${encodeURIComponent(rf)}?ref=cards`, {
+          accept: 'application/vnd.github.raw', raw: true
+        });
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const im = new Image();
+        im.onload = () => { ED.img = im; document.getElementById('cropHint').classList.add('hide'); document.getElementById('cropCanvas').classList.remove('hide'); renderCropPreview(); };
+        im.src = url;
+        return;
+      } catch {}
+    }
+  }
+  document.getElementById('cropHint').textContent = 'এই কার্ডের মূল ছবি সংরক্ষিত নেই — "📷 নতুন ছবি দিন" চাপুন অথবা শুধু ক্যাপশন এডিট করুন।';
+}
+function closeEditor(){
+  document.getElementById('editModal').classList.add('hide');
+  ED = { num: null, issue: null, fname: '', img: null, changedImg: false };
+}
+function setCrop(t,b,l,r){
+  document.getElementById('cTop').value = t;
+  document.getElementById('cBot').value = b;
+  document.getElementById('cLeft').value = l;
+  document.getElementById('cRight').value = r;
+  renderCropPreview();
+}
+function renderCropPreview(){
+  const t = +document.getElementById('cTop').value;
+  const b = +document.getElementById('cBot').value;
+  const l = +document.getElementById('cLeft').value;
+  const r = +document.getElementById('cRight').value;
+  document.getElementById('vCT').textContent = t + '%';
+  document.getElementById('vCB').textContent = b + '%';
+  document.getElementById('vCL').textContent = l + '%';
+  document.getElementById('vCR').textContent = r + '%';
+  if (!ED.img) return;
+  const cv = document.getElementById('cropCanvas');
+  const ctx = cv.getContext('2d');
+  const sx = Math.round(ED.img.width * l / 100);
+  const sy = Math.round(ED.img.height * t / 100);
+  const sw = Math.max(20, Math.round(ED.img.width * (100 - l - r) / 100));
+  const sh = Math.max(20, Math.round(ED.img.height * (100 - t - b) / 100));
+  cv.width = sw; cv.height = sh;
+  ctx.drawImage(ED.img, sx, sy, sw, sh, 0, 0, sw, sh);
+}
+function loadEditPhotoFile(input){
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      ED.img = im; ED.changedImg = true;
+      setCrop(0,0,0,0);
+      document.getElementById('cropHint').classList.add('hide');
+      document.getElementById('cropCanvas').classList.remove('hide');
+      renderCropPreview();
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+  input.value = '';
+}
+function _replaceCaptionInBody(body, newCap){
+  if (/```\r?\n[\s\S]*?\r?\n```/.test(body || '')) {
+    return body.replace(/```\r?\n[\s\S]*?\r?\n```/, '```\n' + newCap + '\n```');
+  }
+  return (body || '') + '\n\n**Facebook-এ যে লেখা যাবে:**\n```\n' + newCap + '\n```';
+}
+async function saveCaptionOnly(){
+  if (!ED.issue) return;
+  const btn = document.getElementById('btnSaveCapOnly');
+  btn.disabled = true;
+  try {
+    const newCap = document.getElementById('inEditCap').value.trim();
+    const newBody = _replaceCaptionInBody(ED.issue.body || '', newCap);
+    await api(`/issues/${ED.num}`, { method:'PATCH', body: JSON.stringify({body: newBody}) });
+    ED.issue.body = newBody;
+    toast('✅ ক্যাপশন সেভ হয়েছে!');
+    closeEditor();
+    loadIssues();
+  } catch (e) {
+    toast('❌ ' + e.message, 3500);
+  } finally { btn.disabled = false; }
+}
+async function applyRecard(){
+  if (!ED.issue) return;
+  const newCap = document.getElementById('inEditCap').value.trim();
+  const hasCrop = (+document.getElementById('cTop').value + +document.getElementById('cBot').value + +document.getElementById('cLeft').value + +document.getElementById('cRight').value) > 0;
+  if (!ED.img || (!ED.changedImg && !hasCrop)) return saveCaptionOnly();
+  const btn = document.getElementById('btnApplyRecard');
+  btn.disabled = true; btn.textContent = 'আপলোড হচ্ছে...';
+  try {
+    const newBody = _replaceCaptionInBody(ED.issue.body || '', newCap);
+    await api(`/issues/${ED.num}`, { method:'PATCH', body: JSON.stringify({body: newBody}) });
+    const srcCv = document.getElementById('cropCanvas');
+    let outCv = srcCv;
+    if (srcCv.width > 1600) {
+      outCv = document.createElement('canvas');
+      const s = 1600 / srcCv.width;
+      outCv.width = 1600; outCv.height = Math.round(srcCv.height * s);
+      outCv.getContext('2d').drawImage(srcCv, 0, 0, outCv.width, outCv.height);
+    }
+    const b64 = outCv.toDataURL('image/jpeg', 0.92).split(',')[1];
+    let sha;
+    try { sha = (await api(`/contents/cards/custom-${ED.num}.jpg?ref=cards`)).sha; } catch {}
+    const putBody = { message: `Custom photo for #${ED.num}`, content: b64, branch: 'cards' };
+    if (sha) putBody.sha = sha;
+    await api(`/contents/cards/custom-${ED.num}.jpg`, { method:'PUT', body: JSON.stringify(putBody) });
+    await api('/actions/workflows/recard.yml/dispatches', {
+      method: 'POST',
+      body: JSON.stringify({ ref:'main', inputs:{ issue_number: String(ED.num) } })
+    });
+    if (ED.fname) delete S.imgUrls[ED.fname];
+    toast('✨ কার্ড আপডেট শুরু হয়েছে! ৩০–৪৫ সেকেন্ড পর রিফ্রেশ করুন।', 4000);
+    closeEditor();
+    setTimeout(loadRuns, 2500);
+  } catch (e) {
+    toast('❌ ' + e.message, 3800);
+  } finally {
+    btn.disabled = false; btn.textContent = '✨ কার্ড আপডেট করুন';
+  }
+}
+
+/* All Pushed News Feed (data/local_feed.json) */
+let FEED_ITEMS = [];
+let FEED_SHA = null;
+let FEED_UPDATED = '';
+let FEED_SENT = new Set();
+let FEED_SEL = new Set();
+let FEED_VISIBLE = [];
+
+async function loadLocalFeed(){
+  const box = document.getElementById('feedList');
+  try {
+    const meta = await api(`/contents/data/local_feed.json?ref=main&t=${Date.now()}`);
+    FEED_SHA = meta && meta.sha ? meta.sha : null;
+    const raw = await api(`/contents/data/local_feed.json?ref=main&t=${Date.now()}`, { accept:'application/vnd.github.raw', raw:true });
+    const data = await raw.json();
+    FEED_ITEMS = (data && data.items) || [];
+    FEED_UPDATED = (data && data.updated_at) || '';
+    const upd = FEED_UPDATED
+      ? 'সর্বশেষ আপডেট: ' + new Date(FEED_UPDATED).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+      : 'এখনো লোকাল স্ক্র্যাপার চালানো হয়নি (ঐচ্ছিক)';
+    document.getElementById('feedMeta').textContent = `${upd} · যেটি পছন্দ হবে "⚡ কার্ড বানান" অথবা "🗑️ বাদ" চাপুন!`;
+    _updateFeedCounts();
+    const sel = document.getElementById('feedFilter');
+    const prev = sel.value;
+    const sources = [...new Set(FEED_ITEMS.map(x => x.source).filter(Boolean))];
+    sel.innerHTML = `<option value="">সব সাইট (${FEED_ITEMS.length})</option>` + sources.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    if (sources.includes(prev)) sel.value = prev;
+    renderFeed();
+  } catch (e) {
+    box.innerHTML = `<div class="box empty"><div class="big">📭</div><b>কোনো লোকাল খবর পাওয়া যায়নি</b><p>${esc(e.message)}</p></div>`;
+  }
+}
+function _updateFeedCounts(){
+  document.getElementById('feedCount').textContent = `${FEED_ITEMS.length} টি`;
+  const fb = document.getElementById('feedBadge');
+  fb.textContent = FEED_ITEMS.length > 99 ? '99+' : FEED_ITEMS.length;
+  fb.classList.toggle('hide', FEED_ITEMS.length === 0);
+}
+async function _persistLocalFeed(commitMsg){
+  const meta = await api(`/contents/data/local_feed.json?ref=main&t=${Date.now()}`);
+  FEED_SHA = (meta && meta.sha) ? meta.sha : FEED_SHA;
+  if (!FEED_SHA) throw new Error('local_feed.json-এর sha পাওয়া যায়নি');
+  const payload = { updated_at: FEED_UPDATED || new Date().toISOString(), items: FEED_ITEMS };
+  const res = await api('/contents/data/local_feed.json', {
+    method:'PUT',
+    body: JSON.stringify({
+      message: commitMsg,
+      content: b64EncodeUtf8(JSON.stringify(payload, null, 2)),
+      sha: FEED_SHA,
+      branch: 'main'
+    })
+  });
+  FEED_SHA = res.content.sha;
+}
+async function deleteFeedItem(btn, link){
+  if (!link) return;
+  btn.disabled = true; btn.textContent = 'মুছছে...';
+  const prev = FEED_ITEMS;
+  FEED_ITEMS = FEED_ITEMS.filter(it => it.link !== link);
+  try {
+    await _persistLocalFeed('Remove rejected item from local_feed.json');
+    _updateFeedCounts();
+    renderFeed();
+    toast('🗑️ খবরটি তালিকা ও GitHub থেকে বাদ দেওয়া হয়েছে!');
+  } catch (e) {
+    FEED_ITEMS = prev;
+    btn.disabled = false; btn.textContent = '🗑️ বাদ';
+    toast('❌ মুছতে পারেনি: ' + e.message, 3500);
+    await loadLocalFeed();
+  }
+}
+async function clearAllFeed(){
+  if (!FEED_ITEMS.length) return toast('তালিকা আগেই খালি আছে');
+  if (!confirm(`সব ${FEED_ITEMS.length}টি খবর মুছে তালিকা খালি করবেন?`)) return;
+  const prev = FEED_ITEMS;
+  FEED_ITEMS = [];
+  try {
+    await _persistLocalFeed('Clear local_feed.json via NewsCard Studio Panel');
+    _updateFeedCounts();
+    renderFeed();
+    toast('🧹 সব খবর মুছে ফেলা হয়েছে!');
+  } catch (e) {
+    FEED_ITEMS = prev;
+    toast('❌ ' + e.message, 3500);
+    await loadLocalFeed();
+  }
+}
+async function bulkDeleteFeed(){
+  const cnt = FEED_SEL.size;
+  if (!cnt) return;
+  if (!confirm(`নির্বাচিত ${cnt}টি খবর তালিকা ও GitHub থেকে মুছে ফেলবেন?`)) return;
+  const prev = FEED_ITEMS;
+  FEED_ITEMS = FEED_ITEMS.filter(it => !FEED_SEL.has(it.link));
+  const delBtn = document.getElementById('sfDelBtn');
+  if (delBtn) { delBtn.disabled = true; delBtn.textContent = 'মুছছে...'; }
+  try {
+    await _persistLocalFeed(`Bulk delete ${cnt} items from local_feed.json`);
+    FEED_SEL.clear();
+    _updateFeedCounts();
+    renderFeed();
+    toast(`🗑️ একসাথে ${cnt}টি খবর মুছে ফেলা হয়েছে!`, 3200);
+  } catch (e) {
+    FEED_ITEMS = prev;
+    toast('❌ মুছতে পারেনি: ' + e.message, 3500);
+    await loadLocalFeed();
+  }
+}
+function renderFeed(){
+  const box = document.getElementById('feedList');
+  const srcF = document.getElementById('feedFilter').value;
+  const q = (document.getElementById('feedSearch').value || '').trim().toLowerCase();
+  const list = FEED_ITEMS.filter(it => {
+    if (srcF && it.source !== srcF) return false;
+    if (q && !(String(it.title||'').toLowerCase().includes(q) || String(it.description||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  FEED_VISIBLE = list;
+  FEED_SEL = new Set([...FEED_SEL].filter(l => FEED_ITEMS.some(it => it.link === l)));
+  if (!list.length) {
+    box.innerHTML = `<div class="box empty"><div class="big">🔍</div><b>কোনো খবর মেলেনি</b></div>`;
+    return;
+  }
+  box.innerHTML = list.map((it, idx) => {
+    const rawImg = (it.image && !String(it.image).includes('lh3.googleusercontent.com')) ? it.image : '';
+    const desc = (it.description && !String(it.description).toLowerCase().includes('comprehensive up-to-date news coverage')) ? it.description : '';
+    const dt = it.published ? new Date(it.published).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    const sent = FEED_SENT.has(it.link);
+    const checked = FEED_SEL.has(it.link);
+    return `
+      <div class="feed-item ${checked?'selected':''}" data-seltype="feed" data-selkey="${esc(it.link)}">
+        <div class="sel-tick">✓</div>
+        ${rawImg
+          ? `<img class="feed-thumb" src="${esc(rawImg)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;feed-thumb empty&quot;>📰</div>'">`
+          : `<div class="feed-thumb empty">📰</div>`}
+        <div class="feed-info">
+          <h3>${esc(it.title)}</h3>
+          ${desc ? `<p>${esc(desc)}</p>` : ''}
+          <div class="news-meta" style="margin-bottom:8px;font-size:.76rem">
+            <span class="pill gold">${esc(it.source || 'News')}</span>
+            ${dt ? `<span>🕒 ${esc(dt)}</span>` : ''}
+          </div>
+          <div class="feed-actions">
+            <button type="button" class="feed-btn" ${sent?'disabled':''} onclick="makeCardFromFeed(${idx}, this, ${JSON.stringify(it.link).replace(/"/g,'&quot;')})">${sent?'⏳ তৈরি হচ্ছে...':'⚡ কার্ড বানান'}</button>
+            <button type="button" class="feed-btn del" onclick="deleteFeedItem(this, ${JSON.stringify(it.link).replace(/"/g,'&quot;')})">🗑️ বাদ</button>
+            <a href="${esc(it.link)}" target="_blank" rel="noopener" style="font-size:.82rem">মূল খবর ↗</a>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function tryUploadThumbToCards(imgUrl){
+  if (!imgUrl || imgUrl.includes('lh3.googleusercontent.com')) return '';
+  try {
+    const res = await fetch(imgUrl, { mode:'cors' });
+    if (!res.ok) return '';
+    const blob = await res.blob();
+    if (!blob.type.startsWith('image/') || blob.size < 2000) return '';
+    const b64 = await new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).split(',')[1]);
+      r.onerror = no;
+      r.readAsDataURL(blob);
+    });
+    const fname = `picked-${Date.now()}.jpg`;
+    await api(`/contents/cards/${fname}`, {
+      method: 'PUT',
+      body: JSON.stringify({ message:`Picked thumb ${fname}`, content:b64, branch:'cards' })
+    });
+    return fname;
+  } catch { return ''; }
+}
+async function makeCardFromFeed(idx, btn, link){
+  if (!link) return;
+  btn.disabled = true; btn.textContent = '⏳ তৈরি হচ্ছে...';
+  try {
+    const it = FEED_ITEMS.find(x => x.link === link);
+    let image_file = '';
+    if (it && it.image) {
+      btn.textContent = '📤 ছবি যাচ্ছে...';
+      image_file = await tryUploadThumbToCards(it.image);
+    }
+    const inputs = { news_link: link };
+    if (image_file) inputs.image_file = image_file;
+    await api('/actions/workflows/make-card.yml/dispatches', {
+      method: 'POST',
+      body: JSON.stringify({ ref:'main', inputs })
+    });
+    FEED_SENT.add(link);
+    btn.textContent = '⏳ তৈরি হচ্ছে...';
+    toast(image_file ? '🚀 আসল ছবিসহ কার্ড তৈরি শুরু হয়েছে!' : '🚀 কার্ড তৈরি শুরু হয়েছে! ~৪০ সেকেন্ডে অনুমোদন ও Telegram-এ আসবে।', 3800);
+    setTimeout(loadRuns, 3000);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '⚡ কার্ড বানান';
+    toast('❌ ' + e.message, 3500);
+  }
+}
+
+/* Long-Press Native Selection Mode */
+let SEL_MODE = '';
+let _lpTimer = null;
+let _lpMoved = false;
+let _lpStartX = 0, _lpStartY = 0;
+let _lpTriggered = false;
+
+function enterSelMode(type, initialKey){
+  SEL_MODE = type;
+  document.body.classList.add('sel-mode');
+  if (initialKey !== undefined && initialKey !== null) {
+    if (type === 'issue') ISSUE_SEL.add(Number(initialKey));
+    else FEED_SEL.add(String(initialKey));
+  }
+  _paintSelection();
+  _syncFloatBar();
+}
+function exitSelMode(){
+  SEL_MODE = '';
+  ISSUE_SEL.clear();
+  FEED_SEL.clear();
+  document.body.classList.remove('sel-mode');
+  document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+  _syncFloatBar();
+}
+function _paintSelection(){
+  document.querySelectorAll('[data-seltype]').forEach(el => {
+    const t = el.dataset.seltype;
+    const k = el.dataset.selkey;
+    el.classList.toggle('selected', t === 'issue' ? ISSUE_SEL.has(Number(k)) : FEED_SEL.has(k));
+  });
+}
+function _syncFloatBar(){
+  const bar = document.getElementById('selFloatBar');
+  if (!bar) return;
+  if (!SEL_MODE) { bar.classList.remove('show'); return; }
+  const cnt = SEL_MODE === 'issue' ? ISSUE_SEL.size : FEED_SEL.size;
+  const total = SEL_MODE === 'issue' ? S.issues.length : FEED_VISIBLE.length;
+  document.getElementById('sfCount').textContent = `${cnt} টি সিলেক্ট`;
+  document.getElementById('sfDelBtn').disabled = cnt === 0;
+  document.getElementById('sfDelBtn').textContent = `🗑️ ডিলিট (${cnt})`;
+  document.getElementById('sfAllBtn').textContent = (total > 0 && cnt === total) ? 'কোনোটি নয়' : 'সব';
+  bar.classList.add('show');
+}
+function toggleSelAllActive(){
+  if (SEL_MODE === 'issue') {
+    if (ISSUE_SEL.size === S.issues.length) ISSUE_SEL.clear();
+    else S.issues.forEach(i => ISSUE_SEL.add(i.number));
+  } else if (SEL_MODE === 'feed') {
+    const allVis = FEED_VISIBLE.length > 0 && FEED_VISIBLE.every(it => FEED_SEL.has(it.link));
+    if (allVis) FEED_VISIBLE.forEach(it => FEED_SEL.delete(it.link));
+    else FEED_VISIBLE.forEach(it => FEED_SEL.add(it.link));
+  }
+  _paintSelection();
+  _syncFloatBar();
+}
+async function bulkDeleteActive(){
+  if (SEL_MODE === 'issue') { await bulkDeleteIssues(); exitSelMode(); }
+  else if (SEL_MODE === 'feed') { await bulkDeleteFeed(); exitSelMode(); }
+}
+function _toggleKey(type, key){
+  if (type === 'issue') {
+    const n = Number(key);
+    if (ISSUE_SEL.has(n)) ISSUE_SEL.delete(n); else ISSUE_SEL.add(n);
+  } else {
+    if (FEED_SEL.has(key)) FEED_SEL.delete(key); else FEED_SEL.add(key);
+  }
+  _paintSelection();
+  _syncFloatBar();
+}
+
+document.addEventListener('pointerdown', e => {
+  const card = e.target.closest('[data-seltype]');
+  if (!card || SEL_MODE) return;
+  if (e.button && e.button !== 0) return;
+  _lpMoved = false; _lpTriggered = false;
+  _lpStartX = e.clientX; _lpStartY = e.clientY;
+  clearTimeout(_lpTimer);
+  _lpTimer = setTimeout(() => {
+    if (_lpMoved) return;
+    _lpTriggered = true;
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch {}
+    enterSelMode(card.dataset.seltype, card.dataset.selkey);
+  }, 420);
+}, { passive: true });
+document.addEventListener('pointermove', e => {
+  if (!_lpTimer) return;
+  if (Math.hypot(e.clientX - _lpStartX, e.clientY - _lpStartY) > 10) {
+    _lpMoved = true; clearTimeout(_lpTimer); _lpTimer = null;
+  }
+}, { passive: true });
+['pointerup','pointercancel','pointerleave'].forEach(ev => {
+  document.addEventListener(ev, () => { clearTimeout(_lpTimer); _lpTimer = null; }, { passive: true });
+});
+document.addEventListener('click', e => {
+  if (_lpTriggered) { _lpTriggered = false; e.preventDefault(); e.stopPropagation(); return; }
+  if (!SEL_MODE) return;
+  const card = e.target.closest(`[data-seltype="${SEL_MODE}"]`);
+  if (card) { e.preventDefault(); e.stopPropagation(); _toggleKey(card.dataset.seltype, card.dataset.selkey); }
+}, true);
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('[data-seltype]')) e.preventDefault();
+});
+
+/* Quick News Site Directory + URL-to-Card Generator */
+const QUICK_SITES = [
+  ["প্রথম আলো","https://www.prothomalo.com/"],
+  ["যমুনা টিভি","https://www.jamuna.tv/"],
+  ["সময় টিভি","https://www.somoynews.tv/"],
+  ["ঢাকা পোস্ট","https://www.dhakapost.com/"],
+  ["বিবিসি বাংলা","https://www.bbc.com/bengali"],
+  ["জাগো নিউজ","https://www.jagonews24.com/"],
+  ["ইত্তেফাক","https://www.ittefaq.com.bd/"],
+  ["সমকাল","https://samakal.com/"],
+  ["কালের কণ্ঠ","https://www.kalerkantho.com/"],
+  ["যুগান্তর","https://www.jugantor.com/"],
+  ["বাংলাদেশ প্রতিদিন","https://www.bd-pratidin.com/"],
+  ["চ্যানেল আই","https://www.channelionline.com/"],
+  ["একাত্তর টিভি","https://ekattor.tv/"],
+  ["ডিবিসি নিউজ","https://dbcnews.tv/"],
+  ["NTV News","https://www.ntvbd.com/"],
+  ["আরটিভি","https://www.rtvonline.com/"],
+  ["সারাবাংলা","https://sarabangla.net/"],
+  ["bdnews24","https://bangla.bdnews24.com/"],
+  ["মানবজমিন","https://mzamin.com/"],
+  ["আজকের পত্রিকা","https://www.ajkerpatrika.com/"],
+  ["দেশ রূপান্তর","https://www.deshrupantor.com/"],
+  ["নয়াদিগন্ত","https://www.dailynayadiganta.com/"]
+];
+(function initSiteChips(){
+  const box = document.getElementById('siteChips');
+  if (!box) return;
+  box.innerHTML = QUICK_SITES.map(([n,u]) => `<a class="site-chip" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('');
+})();
+
+let QUICK_IMG_B64 = '';
+function pickQuickImg(input){
+  const f = input.files && input.files[0];
+  if (!f) { QUICK_IMG_B64 = ''; document.getElementById('lblQuickImg').textContent = '📷 ছবি দিন (ঐচ্ছিক)'; return; }
+  const r = new FileReader();
+  r.onload = () => {
+    QUICK_IMG_B64 = String(r.result).split(',')[1] || '';
+    document.getElementById('lblQuickImg').textContent = '✅ ছবি প্রস্তুত';
+  };
+  r.readAsDataURL(f);
+}
+async function makeCardFromUrl(){
+  const url = (document.getElementById('inQuickUrl').value || '').trim();
+  if (!/^https?:\/\/\S+\.\S+/.test(url)) return toast('একটি সঠিক খবরের লিংক (https://...) পেস্ট করুন');
+  const btn = document.getElementById('btnQuickMake');
+  btn.disabled = true; btn.textContent = '⏳ পাঠানো হচ্ছে...';
+  try {
+    let image_file = '';
+    if (QUICK_IMG_B64) {
+      image_file = `picked-${Date.now()}.jpg`;
+      await api(`/contents/cards/${image_file}`, {
+        method: 'PUT',
+        body: JSON.stringify({ message:`Quick URL image ${image_file}`, content:QUICK_IMG_B64, branch:'cards' })
+      });
+    }
+    const inputs = { news_link: url };
+    if (image_file) inputs.image_file = image_file;
+    await api('/actions/workflows/make-card.yml/dispatches', {
+      method: 'POST',
+      body: JSON.stringify({ ref:'main', inputs })
+    });
+    document.getElementById('inQuickUrl').value = '';
+    document.getElementById('inQuickImg').value = '';
+    document.getElementById('lblQuickImg').textContent = '📷 ছবি দিন (ঐচ্ছিক)';
+    QUICK_IMG_B64 = '';
+    toast('🚀 কার্ড তৈরি শুরু হয়েছে! ~৪০ সেকেন্ডে অনুমোদন ও Telegram-এ আসবে!', 4200);
+    setTimeout(loadRuns, 3000);
+  } catch (e) {
+    toast('❌ ' + e.message, 3800);
+  } finally {
+    btn.disabled = false; btn.textContent = '⚡ নিউজ তৈরি করুন';
+  }
+}
+
+/* Boot */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+showApp(Boolean(S.token && S.repo));
+</script>
+</body>
+</html>
