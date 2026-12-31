@@ -1,4 +1,4 @@
-const CACHE = 'newscard-studio-v3';
+const CACHE = 'newscard-studio-v4';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'])));
   self.skipWaiting();

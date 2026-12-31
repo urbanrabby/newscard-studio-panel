@@ -101,6 +101,9 @@ main{max-width:780px;margin:0 auto;padding:16px 14px 96px}
 .btn.gold{background:var(--gold);color:#1a0d0e}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn-row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hl-prev{background:var(--bg);border:1px dashed rgba(255,228,92,.4);border-radius:9px;padding:7px 10px;font-size:.86rem;line-height:1.4;margin:-6px 0 10px;color:#fff;font-weight:600}
+.hl-prev b{color:var(--gold)}
 .copy-chip{
   display:inline-flex;align-items:center;gap:4px;
   padding:2px 8px;border-radius:7px;font-size:.74rem;font-weight:700;
@@ -732,9 +735,10 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
       <button type="button" id="subTabPosted" onclick="setApproveSub('posted')">✅ পোস্ট হয়েছে <span id="subPostCnt"></span></button>
     </div>
     <div id="approvePendingPane">
-      <div class="btn-row" style="margin-bottom:8px">
-        <button class="btn maroon" onclick="triggerWorkflow('run.yml','নতুন কার্ড বানানো শুরু হয়েছে!')">⚡ এখনই কার্ড বানান</button>
-        <button class="btn ghost" onclick="enterSelMode('issue')">☑️ সিলেক্ট</button>
+      <div class="btn-row-3" style="margin-bottom:8px">
+        <button class="btn maroon" style="padding:10px 6px;font-size:.85rem" onclick="triggerWorkflow('run.yml','নতুন কার্ড বানানো শুরু হয়েছে!')">⚡ এখনই বানান</button>
+        <button class="btn gold" style="padding:10px 6px;font-size:.85rem" onclick="openCustomCard()">➕ নিজের কার্ড</button>
+        <button class="btn ghost" style="padding:10px 6px;font-size:.85rem" onclick="enterSelMode('issue')">☑️ সিলেক্ট</button>
       </div>
       <p id="issueHint" style="font-size:.76rem;color:var(--mute);margin:0 0 10px;text-align:center">টিপ: যেকোনো কার্ডে চেপে ধরে (Long press) একাধিক সিলেক্ট করুন</p>
       <div id="issueList"></div>
@@ -1176,13 +1180,18 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
     <div class="btn-row">
       <label class="field">
         <span>📰 কার্ডের শিরোনাম (বদলাতে চাইলে)</span>
-        <input type="text" id="inEditHeadline" placeholder="খালি রাখলে আগেরটি থাকবে">
+        <input type="text" id="inEditHeadline" placeholder="খালি রাখলে আগেরটি থাকবে" oninput="renderHlPreview('inEditHeadline','edHlPrev')">
       </label>
       <label class="field">
         <span>🏷️ কার্ডের ট্যাগ</span>
         <input type="text" id="inEditTag" placeholder="যেমন: ক্রিকেট, রাজনীতি">
       </label>
     </div>
+    <div style="display:flex;align-items:center;gap:8px;margin:-4px 0 8px;flex-wrap:wrap">
+      <button type="button" class="pill gold" style="cursor:pointer" onclick="wrapHighlight('inEditHeadline','edHlPrev')">⭐ সিলেক্টেড শব্দ হাইলাইট</button>
+      <small style="color:var(--mute);font-size:.74rem">শিরোনামের শব্দ সিলেক্ট করে চাপুন (<code>[[শব্দ]]</code>)</small>
+    </div>
+    <div id="edHlPrev" class="hl-prev hide"></div>
     <label class="field">
       <span>✏️ Facebook ক্যাপশন (শিরোনাম + বিবরণ + সূত্র)</span>
       <textarea id="inEditCap" rows="5"></textarea>
@@ -1195,8 +1204,78 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
   </div>
 </div>
 
+<!-- CUSTOM CARD / BREAKING ALERT COMPOSER MODAL (#1) -->
+<div class="modal-bg hide" id="customModal" onclick="if(event.target===this)closeCustomCard()">
+  <div class="modal">
+    <h2>
+      <span>➕ নিজের কার্ড / ব্রেকিং অ্যালার্ট</span>
+      <button type="button" class="hbtn" onclick="closeCustomCard()">✕ বন্ধ</button>
+    </h2>
+    <p style="font-size:.82rem;color:var(--mute);margin-top:0">কোনো লিংক ছাড়াই নিজস্ব শিরোনাম, ট্যাগ ও ছবি (ঐচ্ছিক) দিয়ে কার্ড বানিয়ে অনুমোদনে পাঠান বা সরাসরি পেজে পোস্ট করুন।</p>
+    <label class="field" style="margin-bottom:6px">
+      <span>📰 কার্ডের শিরোনাম *</span>
+      <input type="text" id="ccHeadline" placeholder="যেমন: আজ রাতে [[বিশেষ ঘোষণা]] আসছে" oninput="renderHlPreview('ccHeadline','ccHlPrev')">
+    </label>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <button type="button" class="pill gold" style="cursor:pointer" onclick="wrapHighlight('ccHeadline','ccHlPrev')">⭐ সিলেক্টেড শব্দ হাইলাইট</button>
+      <small style="color:var(--mute);font-size:.74rem">যেকোনো ১–২টি শব্দ সিলেক্ট করে চাপুন</small>
+    </div>
+    <div id="ccHlPrev" class="hl-prev hide"></div>
+    <div class="site-chips" style="margin-bottom:8px">
+      <button type="button" class="site-chip" onclick="document.getElementById('ccTag').value='ব্রেকিং'">ব্রেকিং</button>
+      <button type="button" class="site-chip" onclick="document.getElementById('ccTag').value='সর্বশেষ'">সর্বশেষ</button>
+      <button type="button" class="site-chip" onclick="document.getElementById('ccTag').value='বিশেষ সংবাদ'">বিশেষ সংবাদ</button>
+      <button type="button" class="site-chip" onclick="document.getElementById('ccTag').value='খেলাধুলা'">খেলাধুলা</button>
+      <button type="button" class="site-chip" onclick="document.getElementById('ccTag').value='রাজনীতি'">রাজনীতি</button>
+      <button type="button" class="site-chip" onclick="document.getElementById('ccTag').value='ঈদ মোবারক'">ঈদ মোবারক</button>
+    </div>
+    <div class="btn-row">
+      <label class="field"><span>🏷️ ট্যাগ</span><input type="text" id="ccTag" value="ব্রেকিং"></label>
+      <label class="field"><span>সূত্র / লেবেল (ঐচ্ছিক)</span><input type="text" id="ccSource" placeholder="খালি রাখলে পেজের নাম"></label>
+    </div>
+    <label class="btn ghost" style="margin:0 0 12px;cursor:pointer;padding:10px;font-size:.86rem">
+      <span id="ccImgLbl">📷 ছবি দিন (ঐচ্ছিক — না দিলে ব্রেকিং রাডার ব্যাকড্রপ)</span>
+      <input type="file" id="ccImg" accept="image/jpeg,image/png,image/webp" class="hide" onchange="pickCustomImg(this)">
+    </label>
+    <label class="field">
+      <span>✏️ Facebook ক্যাপশন (ঐচ্ছিক — ইমোজি ও লিংক ছাড়া)</span>
+      <textarea id="ccCap" rows="3" placeholder="খালি রাখলে শিরোনাম ও হ্যাশট্যাগ দিয়ে অটো তৈরি হবে"></textarea>
+    </label>
+    <div class="btn-row">
+      <button type="button" class="btn ghost" id="btnCcQueue" onclick="submitCustomCard(false)">📋 অনুমোদনে পাঠান</button>
+      <button type="button" class="btn green" id="btnCcPost" onclick="submitCustomCard(true)">🚀 সরাসরি পোস্ট</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE POST MODAL (#5) -->
+<div class="modal-bg hide" id="schedModal" onclick="if(event.target===this)closeSchedule()">
+  <div class="modal" style="max-width:460px">
+    <h2>
+      <span>⏰ পোস্ট শিডিউল করুন</span>
+      <button type="button" class="hbtn" onclick="closeSchedule()">✕ বন্ধ</button>
+    </h2>
+    <p id="scTitle" style="font-size:.84rem;color:#eadfed;margin-top:0"></p>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button type="button" class="btn ghost" style="padding:9px;font-size:.84rem" onclick="setQuickSched(8,30)">🌅 সকাল ০৮:৩০</button>
+      <button type="button" class="btn ghost" style="padding:9px;font-size:.84rem" onclick="setQuickSched(13,0)">☀️ দুপুর ০১:০০</button>
+      <button type="button" class="btn ghost" style="padding:9px;font-size:.84rem" onclick="setQuickSched(18,0)">🌇 সন্ধ্যা ০৬:০০</button>
+      <button type="button" class="btn ghost" style="padding:9px;font-size:.84rem" onclick="setQuickSched(21,0)">🌙 রাত ০৯:০০</button>
+    </div>
+    <label class="field">
+      <span>অথবা নিজে সময় বাছুন (বাংলাদেশ সময়)</span>
+      <input type="datetime-local" id="scInput" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:#fff">
+    </label>
+    <div class="btn-row">
+      <button type="button" class="btn red" id="btnScClear" onclick="saveSchedule('clear')">❌ শিডিউল বাতিল</button>
+      <button type="button" class="btn gold" id="btnScSave" onclick="saveSchedule()">⏰ শিডিউল সেভ</button>
+    </div>
+    <small style="display:block;color:var(--mute);margin-top:8px;font-size:.74rem">নোট: বটের ঘণ্টায়-ঘণ্টায় অটো রান চলাকালে নির্ধারিত সময় পার হলেই কার্ডটি পেজে পোস্ট হয়ে যাবে।</small>
+  </div>
+</div>
+
 <script>
-const APP_VERSION = 'v3';
+const APP_VERSION = 'v4';
 const _tplParam = new URLSearchParams(location.search).get('template') || '';
 const TEMPLATE_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(_tplParam)
   ? _tplParam
@@ -2134,6 +2213,8 @@ async function loadIssues(){
     const vscore=vMatch?vMatch[1].trim():'', source=srcMatch?srcMatch[1].trim():'', link=linkMatch?linkMatch[1].trim():'', cap=capMatch?capMatch[1].trim():'';
     const dt = new Date(it.created_at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const hasApprove=(it.labels||[]).some(l=>l.name==='approve'), isSafety=(it.labels||[]).some(l=>l.name==='safety-review')||body.includes('সেফটি রিভিউ'), isAI=body.includes('AI রিরাইট');
+    const pend = (S.state && S.state.pending && S.state.pending[String(it.number)]) || {};
+    const schedStr = pend.scheduled_at ? new Date(pend.scheduled_at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
     return `<article class="news-card ${ISSUE_SEL.has(it.number)?'selected':''}" id="issue-${it.number}" data-seltype="issue" data-selkey="${it.number}" ${isSafety?'style="border-color:#d97706"':''}>
       <div class="sel-tick">✓</div>
       <div class="news-img-wrap" id="imgwrap-${it.number}" data-fname="${esc(fname)}"><div class="news-img-loading">🖼️ ছবি লোড হচ্ছে...</div></div>
@@ -2141,16 +2222,18 @@ async function loadIssues(){
         <h3 class="news-title">${esc(it.title.replace(/^\[(অনুমোদন|সেফটি রিভিউ)\]\s*/,''))}</h3>
         <div class="news-meta">
           <span class="pill gold">#${it.number}</span>
+          ${schedStr?`<span class="pill ok">⏰ ${esc(schedStr)}</span>`:''}
           ${isSafety?`<span class="pill warn">⚠️ সেফটি রিভিউ</span>`:''}${isAI?`<span class="pill ok">✨ AI রিরাইট</span>`:''}
           ${vscore?`<span class="pill warn">🔥 ${esc(vscore)}</span>`:''}${source?`<span>📰 ${esc(source)}</span>`:''}
           <span>🕒 ${esc(dt)}</span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">মূল খবর ↗</a>`:''}
           ${hasApprove?`<span class="pill ok">পোস্ট হচ্ছে...</span>`:''}
         </div>
         ${cap?`<div class="news-cap">${esc(cap)}</div>`:''}
-        <div class="btn-row-3" style="margin-bottom:8px">
-          <button class="btn ghost" style="padding:8px 6px;font-size:.8rem" onclick="openEditor(${it.number})">✂️ এডিট</button>
-          <button class="btn ghost" style="padding:8px 6px;font-size:.8rem" onclick="copyIssueCaption(${it.number})">📋 কপি</button>
-          <button class="btn ghost" style="padding:8px 6px;font-size:.8rem" onclick="downloadCard(${it.number},'${esc(fname)}')">⬇️ ছবি</button>
+        <div class="btn-row-4" style="margin-bottom:8px">
+          <button class="btn ghost" style="padding:8px 4px;font-size:.77rem" onclick="openEditor(${it.number})">✂️ এডিট</button>
+          <button class="btn ghost" style="padding:8px 4px;font-size:.77rem" onclick="openSchedule(${it.number})">⏰ সময়</button>
+          <button class="btn ghost" style="padding:8px 4px;font-size:.77rem" onclick="copyIssueCaption(${it.number})">📋 কপি</button>
+          <button class="btn ghost" style="padding:8px 4px;font-size:.77rem" onclick="downloadCard(${it.number},'${esc(fname)}')">⬇️ ছবি</button>
         </div>
         <div class="btn-row">
           <button class="btn green" ${hasApprove?'disabled':''} onclick="reviewIssue(${it.number},'approve')">✅ পোস্ট করুন</button>
@@ -2489,6 +2572,7 @@ async function openEditor(num){
   const cm=body.match(/```\r?\n([\s\S]*?)\r?\n```/); document.getElementById('inEditCap').value=cm?cm[1].trim():'';
   document.getElementById('inEditHeadline').value=origTitle;
   document.getElementById('inEditTag').value='';
+  renderHlPreview('inEditHeadline', 'edHlPrev');
   setCrop(0,0,0,0); document.getElementById('cropCanvas').classList.add('hide'); document.getElementById('cropHint').classList.remove('hide'); document.getElementById('cropHint').textContent='মূল ছবি লোড হচ্ছে...'; document.getElementById('editModal').classList.remove('hide');
   if (ED.fname) {
     const base=ED.fname.replace(/\.[^.]+$/,'');
@@ -2722,6 +2806,69 @@ async function makeCardFromUrl(){
     document.getElementById('lblQuickImg').textContent='📷 ছবি দিন (ঐচ্ছিক)'; QUICK_IMG_B64='';
     toast('🚀 কার্ড তৈরি শুরু হয়েছে! ~৪০ সেকেন্ডে অনুমোদন ও Telegram-এ আসবে!', 4200); setTimeout(loadRuns, 3000);
   } catch (e) { toast('❌ '+e.message, 3800); } finally { btn.disabled=false; btn.textContent='⚡ নিউজ তৈরি করুন'; }
+}
+
+/* Highlight [[word]] helper (#5A) */
+function wrapHighlight(inputId, prevId){
+  const el=document.getElementById(inputId); if(!el) return;
+  const s=el.selectionStart, e=el.selectionEnd;
+  if(s===null||e===null||s===e){ toast('আগে শিরোনামের ভেতরে যে শব্দটি হাইলাইট করবেন সেটি সিলেক্ট করুন!'); return; }
+  const v=el.value, sel=v.slice(s,e).replace(/\[\[|\]\]/g,'').trim(); if(!sel) return;
+  el.value=v.slice(0,s)+'[['+sel+']]'+v.slice(e);
+  renderHlPreview(inputId, prevId); toast(`⭐ "${sel}" হলুদ হাইলাইট হবে!`);
+}
+function renderHlPreview(inputId, prevId){
+  const el=document.getElementById(inputId), pv=document.getElementById(prevId); if(!el||!pv) return;
+  const v=el.value||''; if(!/\[\[[\s\S]+?\]\]/.test(v)){ pv.classList.add('hide'); return; }
+  pv.innerHTML='প্রিভিউ: '+esc(v).replace(/\[\[([\s\S]+?)\]\]/g,'<b>$1</b>'); pv.classList.remove('hide');
+}
+
+/* Custom Card Composer (#1) */
+let CC_IMG_B64='';
+function openCustomCard(){
+  CC_IMG_B64=''; document.getElementById('ccHeadline').value=''; document.getElementById('ccTag').value='ব্রেকিং';
+  document.getElementById('ccSource').value=''; document.getElementById('ccCap').value=''; document.getElementById('ccImg').value='';
+  document.getElementById('ccImgLbl').textContent='📷 ছবি দিন (ঐচ্ছিক — না দিলে ব্রেকিং রাডার ব্যাকড্রপ)';
+  document.getElementById('ccHlPrev').classList.add('hide'); document.getElementById('customModal').classList.remove('hide');
+}
+function closeCustomCard(){ document.getElementById('customModal').classList.add('hide'); }
+function pickCustomImg(input){
+  const f=input.files&&input.files[0]; if(!f){ CC_IMG_B64=''; document.getElementById('ccImgLbl').textContent='📷 ছবি দিন (ঐচ্ছিক — না দিলে ব্রেকিং রাডার ব্যাকড্রপ)'; return; }
+  const r=new FileReader(); r.onload=()=>{ CC_IMG_B64=String(r.result).split(',')[1]||''; document.getElementById('ccImgLbl').textContent='✅ ছবি প্রস্তুত: '+f.name; }; r.readAsDataURL(f);
+}
+async function submitCustomCard(postNow){
+  const hl=document.getElementById('ccHeadline').value.trim(); if(!hl) return toast('শিরোনাম লিখুন');
+  const b1=document.getElementById('btnCcQueue'), b2=document.getElementById('btnCcPost'); b1.disabled=true; b2.disabled=true;
+  try {
+    let image_file=''; if(CC_IMG_B64){ image_file=`custom-new-${Date.now()}.jpg`; await api(`/contents/cards/${image_file}`, { method:'PUT', body:JSON.stringify({ message:`Custom card image ${image_file}`, content:CC_IMG_B64, branch:'cards' }) }); }
+    const inputs={ headline:hl, card_tag:document.getElementById('ccTag').value.trim()||'ব্রেকিং', source:document.getElementById('ccSource').value.trim(), caption:document.getElementById('ccCap').value.trim(), post_now:postNow?'true':'false' };
+    if(image_file) inputs.image_file=image_file;
+    await api('/actions/workflows/custom-card.yml/dispatches', { method:'POST', body:JSON.stringify({ ref:'main', inputs }) });
+    closeCustomCard(); toast(postNow?'🚀 কাস্টম কার্ড তৈরি হয়ে সরাসরি পেজে পোস্ট হবে!':'🚀 কাস্টম কার্ড তৈরি হচ্ছে — ~৪০ সেকেন্ডে অনুমোদনে আসবে!', 4200); setTimeout(loadRuns, 3000);
+  } catch (e) { toast('❌ '+e.message, 3800); } finally { b1.disabled=false; b2.disabled=false; }
+}
+
+/* Schedule Post Modal (#5B) */
+let SC_NUM=null;
+function openSchedule(num){
+  const it=S.issues.find(i=>i.number===num); if(!it) return; SC_NUM=num;
+  document.getElementById('scTitle').textContent=`#${num}: `+it.title.replace(/^\[(অনুমোদন|সেফটি রিভিউ)\]\s*/,'');
+  const pend=(S.state&&S.state.pending&&S.state.pending[String(num)])||{};
+  const d=pend.scheduled_at?new Date(new Date(pend.scheduled_at).getTime()+6*3600000):new Date(Date.now()+2*3600000+6*3600000);
+  document.getElementById('scInput').value=d.toISOString().slice(0,16); document.getElementById('schedModal').classList.remove('hide');
+}
+function closeSchedule(){ document.getElementById('schedModal').classList.add('hide'); SC_NUM=null; }
+function setQuickSched(h,m){
+  const nowBd=new Date(Date.now()+6*3600000), t=new Date(nowBd); t.setUTCHours(h,m,0,0);
+  if(t.getTime()<=nowBd.getTime()+10*60000) t.setUTCDate(t.getUTCDate()+1);
+  document.getElementById('scInput').value=t.toISOString().slice(0,16);
+}
+async function saveSchedule(action){
+  if(!SC_NUM) return; let scheduled_at='clear';
+  if(action!=='clear'){ const v=document.getElementById('scInput').value; if(!v) return toast('সময় বাছুন'); scheduled_at=new Date(v+':00+06:00').toISOString(); }
+  const b1=document.getElementById('btnScSave'), b2=document.getElementById('btnScClear'); b1.disabled=true; b2.disabled=true;
+  try { await api('/actions/workflows/schedule.yml/dispatches', { method:'POST', body:JSON.stringify({ ref:'main', inputs:{ issue_number:String(SC_NUM), scheduled_at } }) }); toast(action==='clear'?'❌ শিডিউল বাতিল হচ্ছে...':'⏰ শিডিউল সেট হচ্ছে (~১০ সেকেন্ডে আপডেট হবে)!', 3500); closeSchedule(); setTimeout(()=>{ loadState(); loadRuns(); }, 4500); }
+  catch (e) { toast('❌ '+e.message, 3800); } finally { b1.disabled=false; b2.disabled=false; }
 }
 
 /* Boot */
