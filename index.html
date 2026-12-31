@@ -8,10 +8,13 @@
 <meta property="og:description" content="যেকোনো Facebook নিউজ পেজের জন্য সার্ভার-ছাড়া অটো নিউজ কার্ড বট। ৫ মিনিটে ব্রাউজার থেকেই সেটআপ করুন।">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://urbanrabby.github.io/newscard-studio-panel/">
+<meta property="og:image" content="https://urbanrabby.github.io/newscard-studio-panel/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://urbanrabby.github.io/newscard-studio-panel/og-image.png">
 <title>NewsCard Studio — অটো নিউজ কার্ড প্যানেল</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <style>
@@ -411,13 +414,14 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
 
 <header>
   <div class="brand">
-    <img src="./icon.svg" alt="NewsCard Studio">
+    <img src="./icon-192.png" alt="NewsCard Studio">
     <div style="min-width:0">
       <h1 id="hdrTitle">NewsCard Studio</h1>
       <small id="subStatus">১-ক্লিক সেটআপ উইজার্ড</small>
     </div>
   </div>
-  <div style="display:flex;gap:8px;align-items:center">
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="hbtn" id="btnLang" onclick="toggleUILang()" title="Language">EN</button>
     <button class="hbtn hide" id="btnBackPanel" onclick="exitWizardToPanel()">← প্যানেল</button>
     <button class="hbtn hide" id="btnRefresh" onclick="refreshAll()">↻ রিফ্রেশ</button>
   </div>
@@ -943,6 +947,13 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
       </div>
 
       <button class="btn gold" id="btnSaveCfg" onclick="saveConfig()">💾 সেটিংস সেভ করুন</button>
+      <div class="btn-row" style="margin-top:8px">
+        <button type="button" class="btn ghost" style="padding:9px 10px;font-size:.84rem" onclick="exportPreset()">📤 প্রিসেট ডাউনলোড</button>
+        <label class="btn ghost" style="margin:0;cursor:pointer;padding:9px 10px;font-size:.84rem">
+          📥 প্রিসেট ইমপোর্ট
+          <input type="file" accept="application/json,.json" class="hide" onchange="importPreset(this)">
+        </label>
+      </div>
     </div>
 
     <div class="box" style="border-color:rgba(255,228,92,.45)">
@@ -1015,19 +1026,36 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
     </div>
 
     <div class="box">
-      <h2>📰 নিউজ সাইট চালু / বন্ধ</h2>
-      <p>যে সাইট থেকে খবর নিতে চান না সেটি বন্ধ রাখুন। শেষে <b>পরিবর্তন সেভ করুন</b> চাপুন।</p>
+      <h2>
+        <span>📰 নিউজ সাইট চালু / বন্ধ</span>
+        <span class="pill" id="feedStatMeta">ফিড পরীক্ষা চালান</span>
+      </h2>
+      <p>যে সাইট থেকে খবর নিতে চান না সেটি বন্ধ রাখুন। <b>📡 ফিড পরীক্ষা</b> চালালে এখানে আসল লাইভ স্ট্যাটাস দেখাবে।</p>
       <div id="srcList"></div>
       <button class="btn gold" style="margin-top:12px" onclick="saveConfig()">💾 পরিবর্তন সেভ করুন</button>
     </div>
   </section>
 
-  <!-- TAB 5: ACCOUNT -->
+  <!-- TAB 5: ACCOUNT + WORKSPACES + VERSION CHECK -->
   <section id="viewAccount" class="hide">
+    <div id="updateBanner" class="info-box ok hide" style="border-color:var(--gold)">
+      <b id="updTitle">🆕 নতুন বট আপডেট পাওয়া গেছে!</b>
+      <small id="updSub" style="display:block;margin:4px 0 8px"></small>
+      <a class="btn gold" id="updLink" href="#" target="_blank" rel="noopener" style="padding:8px 12px;font-size:.85rem">টেমপ্লেট আপডেট দেখুন ↗</a>
+    </div>
+    <div class="box" style="border-color:rgba(255,228,92,.4)">
+      <h2>
+        <span>🏢 আমার পেজসমূহ (Workspace)</span>
+        <span class="pill gold" id="wsCountPill">1 টি</span>
+      </h2>
+      <p style="font-size:.82rem">একাধিক Facebook নিউজ পেজ থাকলে ১ ট্যাপে সুইচ করুন অথবা নতুন পেজ যোগ করুন।</p>
+      <div id="wsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+      <button type="button" class="btn maroon" onclick="addNewWorkspace()">➕ নতুন পেজ যোগ করুন (উইজার্ড)</button>
+    </div>
     <div class="box">
       <h2>🔐 সংযুক্ত রিপো ও সিক্রেট</h2>
       <p>রিপো: <b id="accRepo">—</b></p>
-      <p>অবস্থা: <span class="pill ok">কানেক্টেড</span> <span class="pill" id="ratePill">API: —</span></p>
+      <p>অবস্থা: <span class="pill ok">কানেক্টেড</span> <span class="pill" id="ratePill">API: —</span> <span class="pill" id="botVerPill">Bot: —</span></p>
       <p style="font-size:.81rem">আপনার GitHub টোকেন শুধু এই ব্রাউজারেই লোকালি সংরক্ষিত আছে। Facebook/AI/Telegram টোকেন libsodium দিয়ে এনক্রিপ্ট হয়ে আপনার নিজের Private GitHub Secrets-এ থাকে।</p>
       <div class="btn-row" style="margin-bottom:10px">
         <button class="btn gold" onclick="openSecretModal()">🔒 সিক্রেট আপডেট</button>
@@ -1121,10 +1149,11 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
       <span>✂️ ছবি ক্রপ / বদলান / ক্যাপশন</span>
       <button type="button" class="hbtn" onclick="closeEditor()">✕ বন্ধ</button>
     </h2>
-    <div class="crop-stage">
-      <canvas id="cropCanvas"></canvas>
+    <div class="crop-stage" style="touch-action:none">
+      <canvas id="cropCanvas" style="cursor:crosshair"></canvas>
       <div id="cropHint" class="news-img-loading hide">মূল ছবি পাওয়া যায়নি — নিচে থেকে নতুন ছবি আপলোড করুন</div>
     </div>
+    <small style="display:block;color:var(--mute);margin:-6px 0 8px;font-size:.76rem;text-align:center">টিপ: ছবির ওপর আঙুল/মাউস টেনে (Drag) সরাসরি ক্রপ এলাকা বাছুন অথবা নিচের স্লাইডার ব্যবহার করুন</small>
     <div class="btn-row" style="margin-bottom:10px">
       <label class="btn maroon" style="margin:0;cursor:pointer">
         📷 নতুন ছবি দিন
@@ -1144,6 +1173,16 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
       <div class="slider-row"><label><span>বাম থেকে</span><b id="vCL">0%</b></label><input type="range" id="cLeft" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
       <div class="slider-row"><label><span>ডান থেকে</span><b id="vCR">0%</b></label><input type="range" id="cRight" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
     </div>
+    <div class="btn-row">
+      <label class="field">
+        <span>📰 কার্ডের শিরোনাম (বদলাতে চাইলে)</span>
+        <input type="text" id="inEditHeadline" placeholder="খালি রাখলে আগেরটি থাকবে">
+      </label>
+      <label class="field">
+        <span>🏷️ কার্ডের ট্যাগ</span>
+        <input type="text" id="inEditTag" placeholder="যেমন: ক্রিকেট, রাজনীতি">
+      </label>
+    </div>
     <label class="field">
       <span>✏️ Facebook ক্যাপশন (শিরোনাম + বিবরণ + সূত্র)</span>
       <textarea id="inEditCap" rows="5"></textarea>
@@ -1157,7 +1196,7 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
 </div>
 
 <script>
-const APP_VERSION = 'v2';
+const APP_VERSION = 'v3';
 const _tplParam = new URLSearchParams(location.search).get('template') || '';
 const TEMPLATE_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(_tplParam)
   ? _tplParam
@@ -1188,10 +1227,95 @@ function _writeCreds(repo, token, brand, sessionOnly){
   if (sessionOnly) {
     localStorage.removeItem('ns_repo'); localStorage.removeItem('ns_token'); localStorage.removeItem('ns_brand');
     sessionStorage.setItem('ns_repo', repo); sessionStorage.setItem('ns_token', token); sessionStorage.setItem('ns_brand', brand);
+    sessionStorage.setItem('ns_tok:' + repo, token);
   } else {
     sessionStorage.removeItem('ns_repo'); sessionStorage.removeItem('ns_token'); sessionStorage.removeItem('ns_brand');
     localStorage.setItem('ns_repo', repo); localStorage.setItem('ns_token', token); localStorage.setItem('ns_brand', brand);
+    localStorage.setItem('ns_tok:' + repo, token);
   }
+  _upsertWorkspace(repo, brand, sessionOnly);
+}
+function _getWorkspaces(){
+  try { return JSON.parse(localStorage.getItem('ns_workspaces') || '[]') || []; } catch { return []; }
+}
+function _upsertWorkspace(repo, brand, sessionOnly){
+  if (!repo) return;
+  const list = _getWorkspaces().filter(w => w.repo !== repo);
+  list.unshift({ repo, brand: brand || repo.split('/')[1] || repo, sessionOnly: Boolean(sessionOnly) });
+  localStorage.setItem('ns_workspaces', JSON.stringify(list.slice(0, 12)));
+}
+function renderWorkspaces(){
+  const box = document.getElementById('wsList'); if (!box) return;
+  let list = _getWorkspaces();
+  if (S.repo && !list.some(w => w.repo === S.repo)) {
+    list.unshift({ repo: S.repo, brand: S.brand || S.repo.split('/')[1] || S.repo, sessionOnly: Boolean(sessionStorage.getItem('ns_token')) });
+  }
+  const pill = document.getElementById('wsCountPill');
+  if (pill) pill.textContent = `${list.length} টি`;
+  if (!list.length) { box.innerHTML = '<small style="color:var(--mute)">কোনো সংযুক্ত পেজ নেই।</small>'; return; }
+  box.innerHTML = list.map(w => {
+    const cur = w.repo === S.repo;
+    return `<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid ${cur?'var(--gold)':'var(--line)'};border-radius:12px;padding:9px 11px">
+      <div style="flex:1;min-width:0">
+        <b style="display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cur?'● ':''}${esc(w.brand || w.repo)}</b>
+        <small style="color:var(--mute);font-size:.75rem">${esc(w.repo)}</small>
+      </div>
+      ${cur
+        ? '<span class="pill ok">চালু</span>'
+        : `<button type="button" class="copy-chip" onclick="switchWorkspace('${esc(w.repo)}')">সুইচ</button><button type="button" class="copy-chip" style="color:#fda4af" onclick="removeWorkspace('${esc(w.repo)}')">✕</button>`}
+    </div>`;
+  }).join('');
+}
+function switchWorkspace(repo){
+  const tok = sessionStorage.getItem('ns_tok:' + repo) || localStorage.getItem('ns_tok:' + repo) || S.token;
+  const ws = _getWorkspaces().find(w => w.repo === repo);
+  if (!tok) return toast('এই পেজের টোকেন নেই — আবার কানেক্ট করুন');
+  S.repo = repo; S.token = tok; S.brand = (ws && ws.brand) || '';
+  S.cfg = null; S.imgUrls = {}; S.state = null; S.feedStatus = null;
+  _writeCreds(repo, tok, S.brand, Boolean(ws && ws.sessionOnly));
+  toast(`✅ ${S.brand || repo}-এ সুইচ হয়েছে!`);
+  showApp(true);
+}
+function removeWorkspace(repo){
+  const list = _getWorkspaces().filter(w => w.repo !== repo);
+  localStorage.setItem('ns_workspaces', JSON.stringify(list));
+  localStorage.removeItem('ns_tok:' + repo);
+  sessionStorage.removeItem('ns_tok:' + repo);
+  renderWorkspaces();
+  toast('🗑️ তালিকা থেকে সরানো হয়েছে');
+}
+function addNewWorkspace(){
+  WZ.repoMode = 'new';
+  document.getElementById('wzNewRepoName').value = '';
+  document.getElementById('wzSite').value = '';
+  showWizard(true);
+  wzSetRepoMode('new');
+}
+
+/* Lightweight BN / EN UI toggle */
+let UI_LANG = localStorage.getItem('ns_ui_lang') || 'bn';
+const I18N_EN = {
+  approve:'Approve', feed:'All News', control:'Control', settings:'Settings', account:'Account',
+  refresh:'↻ Refresh', back:'← Panel', wizardSub:'1-Click Setup Wizard'
+};
+function applyUILang(){
+  const btn = document.getElementById('btnLang');
+  if (btn) btn.textContent = UI_LANG === 'en' ? 'বাংলা' : 'EN';
+  const navMap = { approve:['অনুমোদন',I18N_EN.approve], feed:['সব খবর',I18N_EN.feed], control:['কন্ট্রোল',I18N_EN.control], settings:['সেটিংস',I18N_EN.settings], account:['অ্যাকাউন্ট',I18N_EN.account] };
+  document.querySelectorAll('#bottomNav button').forEach(b=>{
+    const pair = navMap[b.dataset.tab]; if (!pair) return;
+    const spans = b.querySelectorAll('span'); if (spans[1]) spans[1].textContent = UI_LANG==='en' ? pair[1] : pair[0];
+  });
+  const rf = document.getElementById('btnRefresh'); if (rf) rf.textContent = UI_LANG==='en' ? I18N_EN.refresh : '↻ রিফ্রেশ';
+  const bp = document.getElementById('btnBackPanel'); if (bp) bp.textContent = UI_LANG==='en' ? I18N_EN.back : '← প্যানেল';
+  const wt = document.querySelector('.wz-hero h2'); if (wt) wt.textContent = UI_LANG==='en' ? '🧙 NewsCard Studio — 1-Click Setup' : '🧙 NewsCard Studio — ১-ক্লিক সেটআপ';
+  const wp = document.querySelector('.wz-hero p'); if (wp) wp.textContent = UI_LANG==='en' ? 'Set up a zero-server automated news card bot for your Facebook Page (free on GitHub Actions) in 5 minutes.' : 'নিজের Facebook নিউজ পেজের জন্য সার্ভার-ছাড়া অটো নিউজ কার্ড বট সেটআপ করুন (৳০/মাস)। মাত্র ৫ মিনিটে আপনার নিজস্ব Private GitHub রিপো তৈরি হয়ে সব কানেক্ট হয়ে যাবে।';
+}
+function toggleUILang(){
+  UI_LANG = UI_LANG === 'en' ? 'bn' : 'en';
+  localStorage.setItem('ns_ui_lang', UI_LANG);
+  applyUILang();
+  toast(UI_LANG === 'en' ? 'Switched UI to English' : 'বাংলা ইন্টারফেস চালু হয়েছে');
 }
 
 let S = {
@@ -1200,7 +1324,7 @@ let S = {
   brand: _readStored('ns_brand'),
   cfg: null, cfgSha: null, logoSha: null, logoUrl: '',
   mode: 'approve', runWfId: null, runWfState: '',
-  issues: [], imgUrls: {}, state: null, rateLeft: null
+  issues: [], imgUrls: {}, state: null, feedStatus: null, rateLeft: null
 };
 let _autoPollTimer = null, _autoPollCount = 0;
 
@@ -1901,9 +2025,44 @@ async function logout(){
 async function refreshAll(){
   document.getElementById('subStatus').textContent = 'আপডেট হচ্ছে...';
   try {
-    await Promise.all([loadIssues(), loadLocalFeed(), loadStatus(), loadConfig(), loadLogo(), loadRuns(), loadState()]);
+    await Promise.all([loadIssues(), loadLocalFeed(), loadStatus(), loadConfig(), loadLogo(), loadRuns(), loadState(), loadFeedStatus(), checkBotVersion()]);
+    renderWorkspaces();
     document.getElementById('subStatus').textContent = (S.mode==='auto'?'অটো মোড চালু':'অনুমোদন মোড চালু') + ' · ' + APP_VERSION;
   } catch (e) { toast('⚠️ ' + e.message, 3500); document.getElementById('subStatus').textContent = 'রিফ্রেশ ব্যর্থ · ' + APP_VERSION; }
+}
+
+async function loadFeedStatus(){
+  try {
+    const raw = await api(`/contents/data/feed_status.json?ref=main&t=${Date.now()}`, { accept:'application/vnd.github.raw', raw:true });
+    S.feedStatus = await raw.json();
+  } catch { S.feedStatus = null; }
+  const meta = document.getElementById('feedStatMeta');
+  if (meta) {
+    if (S.feedStatus && S.feedStatus.updated_at) { meta.textContent = `✅ ${S.feedStatus.ok||0} চালু · ❌ ${S.feedStatus.bad||0} বন্ধ`; meta.className = 'pill ok'; }
+    else { meta.textContent = 'ফিড পরীক্ষা চালান'; meta.className = 'pill'; }
+  }
+  if (S.cfg) renderSources();
+}
+
+async function checkBotVersion(){
+  const pill = document.getElementById('botVerPill');
+  const box = document.getElementById('updateBanner');
+  try {
+    const curRes = await api(`/contents/bot/VERSION?ref=main&t=${Date.now()}`, { accept:'application/vnd.github.raw', raw:true });
+    const cur = (await curRes.text()).trim();
+    if (pill) pill.textContent = `Bot: v${cur}`;
+    const tplRes = await fetch(`https://api.github.com/repos/${TEMPLATE_REPO}/contents/bot/VERSION?ref=main&t=${Date.now()}`, { cache:'no-store', headers:{ Accept:'application/vnd.github.raw' } });
+    if (!tplRes.ok) return;
+    const latest = (await tplRes.text()).trim();
+    if (latest && cur && latest !== cur && box) {
+      document.getElementById('updTitle').textContent = `🆕 নতুন বট আপডেট পাওয়া গেছে: v${latest} (আপনার: v${cur})`;
+      document.getElementById('updSub').textContent = `সর্বশেষ ফিচার ও বাগ-ফিক্স পেতে টেমপ্লেট রিপো (${TEMPLATE_REPO}) থেকে bot/ ফোল্ডার আপডেট করে নিন।`;
+      document.getElementById('updLink').href = `https://github.com/${TEMPLATE_REPO}`;
+      box.classList.remove('hide');
+    } else if (box) box.classList.add('hide');
+  } catch {
+    if (pill) pill.textContent = 'Bot: legacy';
+  }
 }
 
 /* State.json (today counter + posted history) */
@@ -2211,10 +2370,53 @@ function pickSize(sz, silent){
 }
 function renderSources(){
   const box = document.getElementById('srcList'), dis = new Set(S.cfg.disabled_sources||[]);
+  const live = (S.feedStatus && S.feedStatus.sources) || {};
   box.innerHTML = (S.cfg.sources||[]).map(src=>{
-    const on=!dis.has(src.id), hint=SOURCE_HINTS[src.id]||'';
-    return `<div class="src-item"><div class="src-info"><b>${esc(src.name)} ${hint?`<span class="pill" style="font-size:.7rem;margin-left:4px">${esc(hint)}</span>`:''}</b><small>${esc(src.id)}</small></div><button type="button" class="toggle ${on?'on':''}" aria-label="${esc(src.name)}" onclick="toggleSource('${esc(src.id)}',this)"></button></div>`;
+    const on=!dis.has(src.id), st=live[src.id];
+    let badge = '';
+    if (st) {
+      if (st.status==='ok') badge=`<span class="pill ok" style="font-size:.68rem;margin-left:4px">✅ ${st.items||0}টি</span>`;
+      else if (st.status==='scrape') badge=`<span class="pill warn" style="font-size:.68rem;margin-left:4px">🟡 স্ক্র্যাপ ${st.items||0}টি</span>`;
+      else badge=`<span class="pill bad" style="font-size:.68rem;margin-left:4px">❌ বন্ধ</span>`;
+    } else if (SOURCE_HINTS[src.id]) badge=`<span class="pill" style="font-size:.68rem;margin-left:4px">${esc(SOURCE_HINTS[src.id])}</span>`;
+    return `<div class="src-item"><div class="src-info"><b>${esc(src.name)} ${badge}</b><small>${esc(src.id)}</small></div><button type="button" class="toggle ${on?'on':''}" aria-label="${esc(src.name)}" onclick="toggleSource('${esc(src.id)}',this)"></button></div>`;
   }).join('');
+}
+
+function exportPreset(){
+  if (!S.cfg) return toast('আগে সেটিংস লোড হোক');
+  const preset = {
+    _type:'newscard-brand-preset', size:S.cfg.size, colors:S.cfg.colors,
+    layout:+document.getElementById('cfgLayout').value, frame:+document.getElementById('cfgFrame').value,
+    card_tag:document.getElementById('cfgTag').value.trim(), auto_card_tag:S.cfg.auto_card_tag!==false,
+    hashtags:document.getElementById('cfgHash').value.trim(), link_placement:S.cfg.link_placement||'none',
+    language_mode:S.cfg.language_mode||'bn', smart_schedule:S.cfg.smart_schedule!==false,
+    skip_low_value:S.cfg.skip_low_value!==false, smart_caption:S.cfg.smart_caption!==false,
+    smart_hashtags:S.cfg.smart_hashtags!==false, safety_guard:S.cfg.safety_guard!==false
+  };
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(preset,null,2)],{type:'application/json'}));
+  a.download=`${slugifyBrand((S.cfg&&S.cfg.site_text)||S.brand)}-preset.json`; document.body.appendChild(a); a.click(); a.remove();
+  toast('📤 প্রিসেট ফাইল ডাউনলোড হয়েছে!');
+}
+function importPreset(input){
+  const f=input.files&&input.files[0]; if(!f||!S.cfg) return; const r=new FileReader();
+  r.onload=()=>{
+    try {
+      const p=JSON.parse(String(r.result));
+      if(p.size) pickSize(Number(p.size),true); if('colors' in p) S.cfg.colors=p.colors;
+      if(typeof p.layout==='number') document.getElementById('cfgLayout').value=p.layout;
+      if(typeof p.frame==='number') document.getElementById('cfgFrame').value=p.frame;
+      if(typeof p.card_tag==='string') document.getElementById('cfgTag').value=p.card_tag;
+      if(typeof p.auto_card_tag==='boolean'){ S.cfg.auto_card_tag=p.auto_card_tag; document.getElementById('tglAutoTag').classList.toggle('on',p.auto_card_tag); }
+      if(typeof p.hashtags==='string') document.getElementById('cfgHash').value=p.hashtags;
+      if(p.link_placement) pickLink(p.link_placement,true); if(p.language_mode) pickLang(p.language_mode,true);
+      [['smart_schedule','tglSched'],['skip_low_value','tglLow'],['smart_caption','tglCap'],['smart_hashtags','tglTag'],['safety_guard','tglSafe']].forEach(([k,id])=>{
+        if(typeof p[k]==='boolean'){ S.cfg[k]=p[k]; document.getElementById(id).classList.toggle('on',p[k]); }
+      });
+      renderSwatches(); updateCfgPreview(); toast('✅ প্রিসেট লোড হয়েছে — "💾 সেটিংস সেভ করুন" চাপুন!', 3600);
+    } catch { toast('❌ সঠিক JSON প্রিসেট ফাইল নয়'); } finally { input.value=''; }
+  };
+  r.readAsText(f);
 }
 function pickLang(v, silent){ if(S.cfg) S.cfg.language_mode=v; document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('active', b.dataset.lang===v)); if(!silent) toast('ভাষা সেটিং আপডেট হয়েছে — সেভ করতে ভুলবেন না'); }
 function toggleBool(k, el){ if(!S.cfg) return; const on=!(S.cfg[k]!==false); S.cfg[k]=on; el.classList.toggle('on', on); }
@@ -2277,13 +2479,16 @@ async function removeLogo(){
   catch (e) { toast('❌ ' + e.message, 3500); }
 }
 
-/* Crop / Editor */
-let ED = { num:null, issue:null, fname:'', img:null, changedImg:false };
+/* Drag-to-Crop / Photo / Headline / Tag / Caption Editor */
+let ED = { num:null, issue:null, fname:'', img:null, changedImg:false, origTitle:'', drag:null };
 async function openEditor(num){
   const it = S.issues.find(i=>i.number===num); if (!it) return;
-  ED = { num, issue:it, fname:'', img:null, changedImg:false };
+  const origTitle = it.title.replace(/^\[(অনুমোদন|সেফটি রিভিউ)\]\s*/,'').trim();
+  ED = { num, issue:it, fname:'', img:null, changedImg:false, origTitle, drag:null };
   const body = it.body||'', m=body.match(/blob\/cards\/cards\/([^?)"\s]+)/); ED.fname=m?m[1]:'';
   const cm=body.match(/```\r?\n([\s\S]*?)\r?\n```/); document.getElementById('inEditCap').value=cm?cm[1].trim():'';
+  document.getElementById('inEditHeadline').value=origTitle;
+  document.getElementById('inEditTag').value='';
   setCrop(0,0,0,0); document.getElementById('cropCanvas').classList.add('hide'); document.getElementById('cropHint').classList.remove('hide'); document.getElementById('cropHint').textContent='মূল ছবি লোড হচ্ছে...'; document.getElementById('editModal').classList.remove('hide');
   if (ED.fname) {
     const base=ED.fname.replace(/\.[^.]+$/,'');
@@ -2291,9 +2496,9 @@ async function openEditor(num){
       try { const res=await api(`/contents/cards/${encodeURIComponent(rf)}?ref=cards`, { accept:'application/vnd.github.raw', raw:true }); const im=new Image(); im.onload=()=>{ ED.img=im; document.getElementById('cropHint').classList.add('hide'); document.getElementById('cropCanvas').classList.remove('hide'); renderCropPreview(); }; im.src=URL.createObjectURL(await res.blob()); return; } catch {}
     }
   }
-  document.getElementById('cropHint').textContent='এই কার্ডের মূল ছবি সংরক্ষিত নেই — "📷 নতুন ছবি দিন" চাপুন অথবা শুধু ক্যাপশন এডিট করুন।';
+  document.getElementById('cropHint').textContent='এই কার্ডের মূল ছবি সংরক্ষিত নেই — "📷 নতুন ছবি দিন" চাপুন অথবা শুধু শিরোনাম/ক্যাপশন এডিট করুন।';
 }
-function closeEditor(){ document.getElementById('editModal').classList.add('hide'); ED={num:null,issue:null,fname:'',img:null,changedImg:false}; }
+function closeEditor(){ document.getElementById('editModal').classList.add('hide'); ED={num:null,issue:null,fname:'',img:null,changedImg:false,origTitle:'',drag:null}; }
 function setCrop(t,b,l,r){ document.getElementById('cTop').value=t; document.getElementById('cBot').value=b; document.getElementById('cLeft').value=l; document.getElementById('cRight').value=r; renderCropPreview(); }
 function renderCropPreview(){
   const t=+document.getElementById('cTop').value, b=+document.getElementById('cBot').value, l=+document.getElementById('cLeft').value, r=+document.getElementById('cRight').value;
@@ -2302,7 +2507,26 @@ function renderCropPreview(){
   const cv=document.getElementById('cropCanvas'), ctx=cv.getContext('2d');
   const sx=Math.round(ED.img.width*l/100), sy=Math.round(ED.img.height*t/100), sw=Math.max(20,Math.round(ED.img.width*(100-l-r)/100)), sh=Math.max(20,Math.round(ED.img.height*(100-t-b)/100));
   cv.width=sw; cv.height=sh; ctx.drawImage(ED.img, sx, sy, sw, sh, 0, 0, sw, sh);
+  if (ED.drag) {
+    const x1=Math.min(ED.drag.x0,ED.drag.x1), y1=Math.min(ED.drag.y0,ED.drag.y1), rw=Math.abs(ED.drag.x1-ED.drag.x0), rh=Math.abs(ED.drag.y1-ED.drag.y0);
+    ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,sw,sh); ctx.drawImage(ED.img, sx+x1, sy+y1, rw, rh, x1, y1, rw, rh);
+    ctx.strokeStyle='#ffe45c'; ctx.lineWidth=Math.max(2, sw/200); ctx.strokeRect(x1,y1,rw,rh);
+  }
 }
+(function initDragCrop(){
+  const cv=document.getElementById('cropCanvas'); if(!cv) return;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return { x:Math.max(0,Math.min(cv.width,(e.clientX-r.left)*cv.width/r.width)), y:Math.max(0,Math.min(cv.height,(e.clientY-r.top)*cv.height/r.height)) }; };
+  cv.addEventListener('pointerdown', e=>{ if(!ED.img) return; const p=pos(e); ED.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e=>{ if(!ED.drag) return; const p=pos(e); ED.drag.x1=p.x; ED.drag.y1=p.y; renderCropPreview(); });
+  cv.addEventListener('pointerup', ()=>{
+    if(!ED.drag||!ED.img) return;
+    const x1=Math.min(ED.drag.x0,ED.drag.x1), x2=Math.max(ED.drag.x0,ED.drag.x1), y1=Math.min(ED.drag.y0,ED.drag.y1), y2=Math.max(ED.drag.y0,ED.drag.y1);
+    const curL=+document.getElementById('cLeft').value, curR=+document.getElementById('cRight').value, curT=+document.getElementById('cTop').value, curB=+document.getElementById('cBot').value;
+    const curW=Math.max(10,100-curL-curR), curH=Math.max(10,100-curT-curB), cw=cv.width||1, ch=cv.height||1; ED.drag=null;
+    if((x2-x1)>20&&(y2-y1)>20){ setCrop(Math.min(35,Math.round(curT+(y1/ch)*curH)), Math.min(35,Math.round(curB+((ch-y2)/ch)*curH)), Math.min(35,Math.round(curL+(x1/cw)*curW)), Math.min(35,Math.round(curR+((cw-x2)/cw)*curW))); toast('✂️ ক্রপ এলাকা নির্বাচিত!'); }
+    else renderCropPreview();
+  });
+})();
 function loadEditPhotoFile(input){
   const f=input.files&&input.files[0]; if(!f) return; const r=new FileReader();
   r.onload=()=>{ const im=new Image(); im.onload=()=>{ ED.img=im; ED.changedImg=true; setCrop(0,0,0,0); document.getElementById('cropHint').classList.add('hide'); document.getElementById('cropCanvas').classList.remove('hide'); renderCropPreview(); }; im.src=r.result; };
@@ -2319,18 +2543,22 @@ async function saveCaptionOnly(){
 }
 async function applyRecard(){
   if (!ED.issue) return;
+  const newHL=document.getElementById('inEditHeadline').value.trim(), newTag=document.getElementById('inEditTag').value.trim(), hlChanged=newHL&&newHL!==ED.origTitle;
   const hasCrop=(+document.getElementById('cTop').value + +document.getElementById('cBot').value + +document.getElementById('cLeft').value + +document.getElementById('cRight').value) > 0;
-  if (!ED.img || (!ED.changedImg && !hasCrop)) return saveCaptionOnly();
+  if (!ED.changedImg && !hasCrop && !hlChanged && !newTag) return saveCaptionOnly();
   const btn=document.getElementById('btnApplyRecard'); btn.disabled=true; btn.textContent='আপলোড হচ্ছে...';
   try {
     await api(`/issues/${ED.num}`, { method:'PATCH', body:JSON.stringify({body:_replaceCaptionInBody(ED.issue.body||'', document.getElementById('inEditCap').value.trim())}) });
-    const srcCv=document.getElementById('cropCanvas'); let outCv=srcCv;
-    if (srcCv.width>1600) { outCv=document.createElement('canvas'); const s=1600/srcCv.width; outCv.width=1600; outCv.height=Math.round(srcCv.height*s); outCv.getContext('2d').drawImage(srcCv,0,0,outCv.width,outCv.height); }
-    const b64=outCv.toDataURL('image/jpeg',0.92).split(',')[1];
-    let sha; try { sha=(await api(`/contents/cards/custom-${ED.num}.jpg?ref=cards`)).sha; } catch {}
-    const putBody={ message:`Custom photo for #${ED.num}`, content:b64, branch:'cards' }; if(sha) putBody.sha=sha;
-    await api(`/contents/cards/custom-${ED.num}.jpg`, { method:'PUT', body:JSON.stringify(putBody) });
-    await api('/actions/workflows/recard.yml/dispatches', { method:'POST', body:JSON.stringify({ ref:'main', inputs:{ issue_number:String(ED.num) } }) });
+    if (ED.img && (ED.changedImg || hasCrop)) {
+      const srcCv=document.getElementById('cropCanvas'); let outCv=srcCv;
+      if (srcCv.width>1600) { outCv=document.createElement('canvas'); const s=1600/srcCv.width; outCv.width=1600; outCv.height=Math.round(srcCv.height*s); outCv.getContext('2d').drawImage(srcCv,0,0,outCv.width,outCv.height); }
+      const b64=outCv.toDataURL('image/jpeg',0.92).split(',')[1];
+      let sha; try { sha=(await api(`/contents/cards/custom-${ED.num}.jpg?ref=cards`)).sha; } catch {}
+      const putBody={ message:`Custom photo for #${ED.num}`, content:b64, branch:'cards' }; if(sha) putBody.sha=sha;
+      await api(`/contents/cards/custom-${ED.num}.jpg`, { method:'PUT', body:JSON.stringify(putBody) });
+    }
+    const inputs={ issue_number:String(ED.num) }; if(hlChanged) inputs.headline=newHL; if(newTag) inputs.card_tag=newTag;
+    await api('/actions/workflows/recard.yml/dispatches', { method:'POST', body:JSON.stringify({ ref:'main', inputs }) });
     if (ED.fname) delete S.imgUrls[ED.fname];
     toast('✨ কার্ড আপডেট শুরু হয়েছে! ৩০–৪৫ সেকেন্ড পর রিফ্রেশ করুন।', 4000); closeEditor(); setTimeout(loadRuns, 2500);
   } catch (e) { toast('❌ ' + e.message, 3800); } finally { btn.disabled=false; btn.textContent='✨ কার্ড আপডেট করুন'; }
@@ -2498,6 +2726,7 @@ async function makeCardFromUrl(){
 
 /* Boot */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+applyUILang();
 showApp(Boolean(S.token && S.repo));
 </script>
 </body>
