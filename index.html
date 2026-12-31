@@ -168,7 +168,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
   font-size:.7rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:5px;
   max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.pcard-logo img{height:18px;max-width:52px;object-fit:contain;border-radius:3px}
+.pcard-logo.has-img{background:rgba(255,255,255,.94);padding:3px 6px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.pcard-logo img{height:20px;max-width:80px;object-fit:contain;border-radius:3px;display:block}
 .pcard-tag{
   position:absolute;top:10px;right:10px;z-index:3;
   background:#ff1744;color:#fff;padding:2px 9px;border-radius:99px;font-size:.68rem;font-weight:700;
@@ -185,9 +186,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .pcard-hl{font-size:1.02rem;line-height:1.28;font-weight:700;text-align:center}
 .pcard-hl b{color:#ffe45c}
 .pcard-foot{
-  display:flex;justify-content:space-between;align-items:center;gap:6px;
-  font-size:.66rem;opacity:.88;border-top:1px solid rgba(255,255,255,.16);padding-top:6px;
+  display:flex;justify-content:space-between;align-items:center;gap:4px;
+  font-size:.6rem;opacity:.88;border-top:1px solid rgba(255,255,255,.16);padding-top:6px;
 }
+.pcard-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pcard.lay-1 .pcard-bar{margin:0 10px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);margin-top:-22px}
 .pcard.lay-2 .pcard-photo{position:absolute;inset:0;height:100%}
 .pcard.lay-2 .pcard-bar{margin-top:auto;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.55),transparent)!important;border-top:0;padding-top:38px}
@@ -395,7 +397,7 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
 .empty{text-align:center;padding:34px 16px;color:var(--mute)}
 .empty .big{font-size:2.4rem;margin-bottom:6px}
 .hide{display:none!important}
-.logo-prev{max-height:70px;border-radius:8px;background:#fff;padding:6px;margin-bottom:8px;display:block}
+.logo-prev{max-height:76px;max-width:260px;object-fit:contain;border-radius:8px;background:#fff;padding:8px 12px;margin-bottom:8px;display:block}
 
 /* Modals */
 .modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.84);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
@@ -1329,7 +1331,7 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
 </div>
 
 <script>
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v9';
 const _tplParam = new URLSearchParams(location.search).get('template') || '';
 const TEMPLATE_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(_tplParam)
   ? _tplParam
@@ -1644,7 +1646,7 @@ function renderCardPreview(opts){
   const site = (opts.site || '').trim() || opts.fallback || 'NewsCard Studio';
   const siteEl = document.getElementById(opts.siteId); if (siteEl) siteEl.textContent = site;
   const logoWrap = document.getElementById(opts.logoId);
-  if (logoWrap) logoWrap.innerHTML = opts.logoUrl ? `<img src="${opts.logoUrl}" alt="">` : `<span>${esc(site)}</span>`;
+  if (logoWrap) { logoWrap.classList.toggle('has-img', !!opts.logoUrl); logoWrap.innerHTML = opts.logoUrl ? `<img src="${opts.logoUrl}" alt="">` : `<span>${esc(site)}</span>`; }
 }
 function updateCfgPreview(){
   if (!S.cfg) return;
@@ -1764,19 +1766,69 @@ function wzPickPost(v, silent){
   document.querySelectorAll('#wzPostSeg [data-wpost]').forEach(b=>b.classList.toggle('active', b.dataset.wpost===v));
   if (!silent) saveWzDraft();
 }
-function wzPickLogo(input){
+function trimLogoFile(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('ফাইল পড়া যায়নি'));
+    reader.onload = () => {
+      const dataUrl = String(reader.result);
+      const im = new Image();
+      im.onerror = () => resolve(dataUrl);
+      im.onload = () => {
+        try {
+          const m = Math.min(1, 1600 / Math.max(im.width, im.height));
+          const tw = Math.max(1, Math.round(im.width * m)), th = Math.max(1, Math.round(im.height * m));
+          const tc = document.createElement('canvas'); tc.width = tw; tc.height = th;
+          const tg = tc.getContext('2d'); tg.drawImage(im, 0, 0, tw, th);
+          const d = tg.getImageData(0, 0, tw, th).data;
+          const hasA = p => d[(p * 4) + 3] < 200;
+          let sx = 0, sy = 0, sw = im.width, sh = im.height;
+          if (hasA(0) || hasA(tw - 1) || hasA((th - 1) * tw) || hasA(th * tw - 1)) {
+            let x0 = tw, y0 = th, x1 = -1, y1 = -1;
+            for (let yy = 0; yy < th; yy++) {
+              const row = yy * tw;
+              for (let xx = 0; xx < tw; xx++) {
+                if (d[(row + xx) * 4 + 3] > 12) {
+                  if (xx < x0) x0 = xx; if (xx > x1) x1 = xx;
+                  if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+                }
+              }
+            }
+            if (x1 >= x0 && y1 >= y0) {
+              const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+              const pad = Math.max(2, Math.round(Math.max(bw, bh) * 0.02));
+              const ax0 = Math.max(0, x0 - pad), ay0 = Math.max(0, y0 - pad);
+              const ax1 = Math.min(tw - 1, x1 + pad), ay1 = Math.min(th - 1, y1 + pad);
+              sx = Math.floor(ax0 / m); sy = Math.floor(ay0 / m);
+              sw = Math.min(im.width - sx, Math.ceil((ax1 - ax0 + 1) / m));
+              sh = Math.min(im.height - sy, Math.ceil((ay1 - ay0 + 1) / m));
+            }
+          }
+          const s = Math.min(1, 1000 / Math.max(sw, sh));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(sw * s)); c.height = Math.max(1, Math.round(sh * s));
+          const g = c.getContext('2d');
+          g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+          g.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/png'));
+        } catch { resolve(dataUrl); }
+      };
+      im.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function wzPickLogo(input){
   const f = input.files && input.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    WZ.logoDataUrl = String(r.result);
+  try {
+    WZ.logoDataUrl = await trimLogoFile(f);
     WZ.logoB64 = WZ.logoDataUrl.split(',')[1] || '';
     WZ.logoName = f.name;
     const prev = document.getElementById('wzLogoPrev');
     prev.src = WZ.logoDataUrl; prev.classList.remove('hide');
     document.getElementById('wzLogoLbl').textContent = '✅ ' + f.name;
     updateWzPreview();
-  };
-  r.readAsDataURL(f);
+  } catch (e) { toast('❌ লোগো পড়া যায়নি: ' + e.message, 3200); }
 }
 function wzClearLogo(){
   WZ.logoB64=''; WZ.logoDataUrl=''; WZ.logoName='';
@@ -2642,31 +2694,36 @@ async function saveConfig(){
 async function loadLogo(){
   const img=document.getElementById('logoPreview'), del=document.getElementById('btnDelLogo');
   try {
-    const meta = await api('/contents/logo.png?ref=main'); S.logoSha=meta.sha;
-    const raw = await api('/contents/logo.png?ref=main', { accept:'application/vnd.github.raw', raw:true });
+    const t = Date.now();
+    const meta = await api(`/contents/logo.png?ref=main&t=${t}`); S.logoSha=meta.sha;
+    const raw = await api(`/contents/logo.png?ref=main&t=${t}`, { accept:'application/vnd.github.raw', raw:true });
+    if (S.logoUrl && S.logoUrl.startsWith('blob:')) URL.revokeObjectURL(S.logoUrl);
     S.logoUrl = URL.createObjectURL(await raw.blob()); img.src=S.logoUrl; img.classList.remove('hide'); del.disabled=false;
   } catch { S.logoSha=null; S.logoUrl=''; img.classList.add('hide'); del.disabled=true; }
   updateCfgPreview();
 }
 async function uploadLogo(input){
   const f = input.files && input.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = async()=>{
-    const b64 = String(r.result).split(',')[1];
-    try {
-      const body = { message:'Upload logo.png via NewsCard Studio Panel', content:b64, branch:'main' }; if (S.logoSha) body.sha=S.logoSha;
-      S.logoSha = (await api('/contents/logo.png', { method:'PUT', body:JSON.stringify(body) })).content.sha;
-      toast('✅ লোগো আপলোড হয়েছে!'); loadLogo();
-    } catch (e) { toast('❌ লোগো আপলোড হয়নি: ' + e.message, 3800); }
-    finally { input.value=''; }
-  };
-  r.readAsDataURL(f);
+  try {
+    const trimmedUrl = await trimLogoFile(f);
+    const b64 = String(trimmedUrl).split(',')[1];
+    let freshSha = null;
+    try { freshSha = (await api(`/contents/logo.png?ref=main&t=${Date.now()}`)).sha; } catch {}
+    const body = { message:'Upload logo.png via NewsCard Studio Panel', content:b64, branch:'main' }; if (freshSha) body.sha=freshSha;
+    S.logoSha = (await api('/contents/logo.png', { method:'PUT', body:JSON.stringify(body) })).content.sha;
+    toast('✅ লোগো অটো-ক্রপ করে আপলোড হয়েছে!'); loadLogo();
+  } catch (e) { toast('❌ লোগো আপলোড হয়নি: ' + e.message, 3800); }
+  finally { input.value=''; }
 }
 async function removeLogo(){
   if (!S.logoSha) return;
   const ok = await askConfirm('লোগো সরাবেন?', 'কার্ড থেকে বর্তমান লোগোটি (logo.png) সরিয়ে ফেলবেন?', 'হ্যাঁ, সরান');
   if (!ok) return;
-  try { await api('/contents/logo.png', { method:'DELETE', body:JSON.stringify({ message:'Remove logo.png via NewsCard Studio Panel', sha:S.logoSha, branch:'main' }) }); S.logoSha=null; S.logoUrl=''; toast('🗑️ লোগো সরানো হয়েছে'); loadLogo(); }
+  try {
+    const freshSha = (await api(`/contents/logo.png?ref=main&t=${Date.now()}`)).sha;
+    await api('/contents/logo.png', { method:'DELETE', body:JSON.stringify({ message:'Remove logo.png via NewsCard Studio Panel', sha:freshSha, branch:'main' }) });
+    S.logoSha=null; S.logoUrl=''; toast('🗑️ লোগো সরানো হয়েছে'); loadLogo();
+  }
   catch (e) { toast('❌ ' + e.message, 3500); }
 }
 
