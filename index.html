@@ -355,6 +355,7 @@ body.sel-mode .news-card button,body.sel-mode .news-card a,body.sel-mode .feed-i
 .site-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .site-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;font-size:.77rem;font-weight:600;background:var(--surface2);border:1px solid var(--line);color:#f3eaf6}
 .site-chip:hover,.site-chip:active{border-color:var(--gold);color:var(--gold);text-decoration:none}
+.site-chip.active{background:rgba(127,0,0,.65);border-color:var(--gold);color:var(--gold)}
 
 /* Bottom nav (mobile) -> Sidebar (desktop >= 960px) */
 nav.bottom{
@@ -903,6 +904,15 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
         </label>
       </div>
 
+      <label class="field">
+        <span>🔠 শিরোনামের ফন্ট সাইজ</span>
+        <div class="seg" id="cfgFontSeg">
+          <button type="button" data-fscale="sm" onclick="pickFontScale('sm')">ছোট</button>
+          <button type="button" data-fscale="md" class="active" onclick="pickFontScale('md')">মাঝারি</button>
+          <button type="button" data-fscale="lg" onclick="pickFontScale('lg')">বড়</button>
+        </div>
+      </label>
+
       <div class="btn-row">
         <label class="field">
           <span>পেজের নাম (site_text)</span>
@@ -1007,6 +1017,18 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
       <label class="field">
         <span>🚫 সম্পূর্ণ ব্লক শব্দ (কমা দিয়ে লিখুন)</span>
         <input type="text" id="cfgBlocked" placeholder="যেমন: রাশিফল, বিজ্ঞাপন, টেন্ডার">
+      </label>
+      <label class="field">
+        <span>🎯 প্রায়োরিটি টপিক (বেছে নিলে এই খবরগুলো +18 স্কোরে আগে আসবে)</span>
+        <div class="site-chips" id="priTopicChips"></div>
+      </label>
+      <div class="src-item" style="margin-bottom:8px;border-top:1px solid rgba(255,255,255,.06)">
+        <div class="src-info"><b>💬 অটো ১ম কমেন্ট (লিংক ছাড়া)</b><small>পোস্ট হওয়ার পর ১ম কমেন্টে আলোচনা-প্রশ্ন বা নোট দেবে</small></div>
+        <button type="button" class="toggle" id="tglFirstCmt" onclick="toggleBool('auto_first_comment',this)"></button>
+      </div>
+      <label class="field">
+        <span>১ম কমেন্টের লেখা</span>
+        <input type="text" id="cfgFirstCmt" placeholder="যেমন: এই খবর নিয়ে আপনার মতামত কী? শালীন ভাষায় কমেন্ট করুন।">
       </label>
       <div class="btn-row">
         <label class="field">
@@ -1168,20 +1190,31 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
         📷 নতুন ছবি দিন
         <input type="file" id="inEditPhoto" accept="image/jpeg,image/png,image/webp" class="hide" onchange="loadEditPhotoFile(this)">
       </label>
-      <button type="button" class="btn ghost" onclick="setCrop(0,0,0,0)">↺ ক্রপ রিসেট</button>
+      <button type="button" class="btn ghost" onclick="resetEdPhoto()">↺ সব রিসেট</button>
     </div>
     <div class="quick-crops">
-      <button type="button" onclick="setCrop(0,12,0,0)">নিচ বাদ</button>
-      <button type="button" onclick="setCrop(12,0,0,0)">উপর বাদ</button>
+      <button type="button" onclick="setCrop(0,18,0,0)">⬆️ উপর ফোকাস</button>
+      <button type="button" onclick="setCrop(9,9,0,0)">⏺ মাঝ ফোকাস</button>
+      <button type="button" onclick="setCrop(18,0,0,0)">⬇️ নিচ ফোকাস</button>
       <button type="button" onclick="setCrop(0,12,0,12)">ডান-নিচ বাদ</button>
-      <button type="button" onclick="setCrop(8,8,8,8)">চারপাশ বাদ</button>
     </div>
     <div class="slider-grid">
+      <div class="slider-row"><label><span>☀️ উজ্জ্বলতা (Brightness)</span><b id="vBri">100%</b></label><input type="range" id="cBri" min="70" max="140" value="100" oninput="renderCropPreview()"></div>
+      <div class="slider-row"><label><span>◐ কনট্রাস্ট (Contrast)</span><b id="vCon">100%</b></label><input type="range" id="cCon" min="70" max="140" value="100" oninput="renderCropPreview()"></div>
       <div class="slider-row"><label><span>উপর থেকে</span><b id="vCT">0%</b></label><input type="range" id="cTop" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
       <div class="slider-row"><label><span>নিচ থেকে</span><b id="vCB">0%</b></label><input type="range" id="cBot" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
       <div class="slider-row"><label><span>বাম থেকে</span><b id="vCL">0%</b></label><input type="range" id="cLeft" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
       <div class="slider-row"><label><span>ডান থেকে</span><b id="vCR">0%</b></label><input type="range" id="cRight" min="0" max="35" value="0" oninput="renderCropPreview()"></div>
     </div>
+    <label class="field" style="margin-bottom:8px">
+      <span>🔠 এই কার্ডের শিরোনাম ফন্ট সাইজ</span>
+      <select id="inEditFontScale">
+        <option value="">ডিফল্ট (সেটিংস অনুযায়ী)</option>
+        <option value="sm">ছোট (Small)</option>
+        <option value="md">মাঝারি (Medium)</option>
+        <option value="lg">বড় (Large)</option>
+      </select>
+    </label>
     <div class="btn-row">
       <label class="field">
         <span>📰 কার্ডের শিরোনাম (বদলাতে চাইলে)</span>
@@ -1280,7 +1313,7 @@ nav.bottom .badge{position:absolute;top:2px;right:calc(50% - 22px);background:va
 </div>
 
 <script>
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 const _tplParam = new URLSearchParams(location.search).get('template') || '';
 const TEMPLATE_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(_tplParam)
   ? _tplParam
@@ -2472,6 +2505,10 @@ async function loadConfig(){
   document.getElementById('tglAIHead').classList.toggle('on', c.ai_rewrite_headline !== false);
   document.getElementById('tglSafe').classList.toggle('on', c.safety_guard !== false);
   pickLang(c.language_mode||'bn', true);
+  pickFontScale(c.headline_scale||'md', true);
+  document.getElementById('tglFirstCmt').classList.toggle('on', Boolean(c.auto_first_comment));
+  document.getElementById('cfgFirstCmt').value = c.first_comment_text || '';
+  renderPriorityChips();
   document.getElementById('cfgBlocked').value = Array.isArray(c.blocked_words) ? c.blocked_words.join(', ') : (c.blocked_words||'');
   document.getElementById('cfgGap').value = c.min_post_gap_minutes ?? 90;
   document.getElementById('cfgAutoRun').value = c.max_auto_per_run ?? 1;
@@ -2539,6 +2576,25 @@ function pickLang(v, silent){ if(S.cfg) S.cfg.language_mode=v; document.querySel
 function toggleBool(k, el){ if(!S.cfg) return; const on=!(S.cfg[k]!==false); S.cfg[k]=on; el.classList.toggle('on', on); }
 function toggleDesc(el){ if(!S.cfg) return; const on=!(S.cfg.include_description!==false); S.cfg.include_description=on; el.classList.toggle('on', on); }
 function pickLink(v, silent){ if(S.cfg) S.cfg.link_placement=v; document.querySelectorAll('[data-link]').forEach(b=>b.classList.toggle('active', b.dataset.link===v)); if(!silent) toast('লিংক সেটিং আপডেট হয়েছে — সেভ করতে ভুলবেন না'); }
+const PRI_TOPICS = [
+  ['sports','খেলাধুলা'], ['politics','রাজনীতি'], ['economy','অর্থনীতি'], ['education','শিক্ষা'],
+  ['weather','আবহাওয়া'], ['dhaka','ঢাকা'], ['tech','প্রযুক্তি'], ['crime','অপরাধ ও দুর্ঘটনা'], ['international','আন্তর্জাতিক']
+];
+function pickFontScale(val, silent){
+  if (S.cfg) S.cfg.headline_scale = val;
+  document.querySelectorAll('#cfgFontSeg [data-fscale]').forEach(b=>b.classList.toggle('active', b.dataset.fscale===val));
+  if (!silent) toast('ফন্ট সাইজ আপডেট হয়েছে — সেভ করতে ভুলবেন না');
+}
+function renderPriorityChips(){
+  const box=document.getElementById('priTopicChips'); if(!box||!S.cfg) return;
+  const set=new Set(S.cfg.priority_topics||[]);
+  box.innerHTML=PRI_TOPICS.map(([k,lbl])=>`<button type="button" class="site-chip ${set.has(k)?'active':''}" onclick="togglePriTopic('${k}')">${set.has(k)?'✓ ':''}${esc(lbl)}</button>`).join('');
+}
+function togglePriTopic(k){
+  if(!S.cfg) return; const set=new Set(S.cfg.priority_topics||[]);
+  if(set.has(k)) set.delete(k); else set.add(k); S.cfg.priority_topics=[...set]; renderPriorityChips();
+}
+
 function toggleSource(id, el){ const set=new Set(S.cfg.disabled_sources||[]); if(set.has(id)) set.delete(id); else set.add(id); S.cfg.disabled_sources=[...set]; el.classList.toggle('on', !set.has(id)); }
 
 async function saveConfig(){
@@ -2551,6 +2607,8 @@ async function saveConfig(){
   S.cfg.max_cards_per_run=Math.max(1,+document.getElementById('cfgMaxRun').value||3);
   S.cfg.min_post_gap_minutes=Math.max(15,+document.getElementById('cfgGap').value||90);
   S.cfg.max_auto_per_run=Math.max(1,+document.getElementById('cfgAutoRun').value||1);
+  S.cfg.first_comment_text=document.getElementById('cfgFirstCmt').value.trim();
+  S.cfg.auto_first_comment=document.getElementById('tglFirstCmt').classList.contains('on');
   S.cfg.blocked_words=document.getElementById('cfgBlocked').value.split(',').map(s=>s.trim()).filter(Boolean);
   try {
     const fresh = await api(`/contents/bot/config.json?ref=main&t=${Date.now()}`);
@@ -2606,6 +2664,8 @@ async function openEditor(num){
   const cm=body.match(/```\r?\n([\s\S]*?)\r?\n```/); document.getElementById('inEditCap').value=cm?cm[1].trim():'';
   document.getElementById('inEditHeadline').value=origTitle;
   document.getElementById('inEditTag').value='';
+  document.getElementById('inEditFontScale').value='';
+  resetEdPhoto();
   renderHlPreview('inEditHeadline', 'edHlPrev');
   setCrop(0,0,0,0); document.getElementById('cropCanvas').classList.add('hide'); document.getElementById('cropHint').classList.remove('hide'); document.getElementById('cropHint').textContent='মূল ছবি লোড হচ্ছে...'; document.getElementById('editModal').classList.remove('hide');
   if (ED.fname) {
@@ -2618,16 +2678,21 @@ async function openEditor(num){
 }
 function closeEditor(){ document.getElementById('editModal').classList.add('hide'); ED={num:null,issue:null,fname:'',img:null,changedImg:false,origTitle:'',drag:null}; }
 function setCrop(t,b,l,r){ document.getElementById('cTop').value=t; document.getElementById('cBot').value=b; document.getElementById('cLeft').value=l; document.getElementById('cRight').value=r; renderCropPreview(); }
+function resetEdPhoto(){
+  document.getElementById('cBri').value=100; document.getElementById('cCon').value=100; setCrop(0,0,0,0);
+}
 function renderCropPreview(){
   const t=+document.getElementById('cTop').value, b=+document.getElementById('cBot').value, l=+document.getElementById('cLeft').value, r=+document.getElementById('cRight').value;
+  const bri=+document.getElementById('cBri').value, con=+document.getElementById('cCon').value;
+  document.getElementById('vBri').textContent=bri+'%'; document.getElementById('vCon').textContent=con+'%';
   document.getElementById('vCT').textContent=t+'%'; document.getElementById('vCB').textContent=b+'%'; document.getElementById('vCL').textContent=l+'%'; document.getElementById('vCR').textContent=r+'%';
   if (!ED.img) return;
   const cv=document.getElementById('cropCanvas'), ctx=cv.getContext('2d');
   const sx=Math.round(ED.img.width*l/100), sy=Math.round(ED.img.height*t/100), sw=Math.max(20,Math.round(ED.img.width*(100-l-r)/100)), sh=Math.max(20,Math.round(ED.img.height*(100-t-b)/100));
-  cv.width=sw; cv.height=sh; ctx.drawImage(ED.img, sx, sy, sw, sh, 0, 0, sw, sh);
+  cv.width=sw; cv.height=sh; ctx.filter=`brightness(${bri}%) contrast(${con}%)`; ctx.drawImage(ED.img, sx, sy, sw, sh, 0, 0, sw, sh); ctx.filter='none';
   if (ED.drag) {
     const x1=Math.min(ED.drag.x0,ED.drag.x1), y1=Math.min(ED.drag.y0,ED.drag.y1), rw=Math.abs(ED.drag.x1-ED.drag.x0), rh=Math.abs(ED.drag.y1-ED.drag.y0);
-    ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,sw,sh); ctx.drawImage(ED.img, sx+x1, sy+y1, rw, rh, x1, y1, rw, rh);
+    ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,sw,sh); ctx.filter=`brightness(${bri}%) contrast(${con}%)`; ctx.drawImage(ED.img, sx+x1, sy+y1, rw, rh, x1, y1, rw, rh); ctx.filter='none';
     ctx.strokeStyle='#ffe45c'; ctx.lineWidth=Math.max(2, sw/200); ctx.strokeRect(x1,y1,rw,rh);
   }
 }
@@ -2661,13 +2726,14 @@ async function saveCaptionOnly(){
 }
 async function applyRecard(){
   if (!ED.issue) return;
-  const newHL=document.getElementById('inEditHeadline').value.trim(), newTag=document.getElementById('inEditTag').value.trim(), hlChanged=newHL&&newHL!==ED.origTitle;
+  const newHL=document.getElementById('inEditHeadline').value.trim(), newTag=document.getElementById('inEditTag').value.trim(), newFS=document.getElementById('inEditFontScale').value, hlChanged=newHL&&newHL!==ED.origTitle;
+  const hasTone=(+document.getElementById('cBri').value!==100)||(+document.getElementById('cCon').value!==100);
   const hasCrop=(+document.getElementById('cTop').value + +document.getElementById('cBot').value + +document.getElementById('cLeft').value + +document.getElementById('cRight').value) > 0;
-  if (!ED.changedImg && !hasCrop && !hlChanged && !newTag) return saveCaptionOnly();
+  if (!ED.changedImg && !hasCrop && !hasTone && !hlChanged && !newTag && !newFS) return saveCaptionOnly();
   const btn=document.getElementById('btnApplyRecard'); btn.disabled=true; btn.textContent='আপলোড হচ্ছে...';
   try {
     await api(`/issues/${ED.num}`, { method:'PATCH', body:JSON.stringify({body:_replaceCaptionInBody(ED.issue.body||'', document.getElementById('inEditCap').value.trim())}) });
-    if (ED.img && (ED.changedImg || hasCrop)) {
+    if (ED.img && (ED.changedImg || hasCrop || hasTone)) {
       const srcCv=document.getElementById('cropCanvas'); let outCv=srcCv;
       if (srcCv.width>1600) { outCv=document.createElement('canvas'); const s=1600/srcCv.width; outCv.width=1600; outCv.height=Math.round(srcCv.height*s); outCv.getContext('2d').drawImage(srcCv,0,0,outCv.width,outCv.height); }
       const b64=outCv.toDataURL('image/jpeg',0.92).split(',')[1];
@@ -2675,7 +2741,7 @@ async function applyRecard(){
       const putBody={ message:`Custom photo for #${ED.num}`, content:b64, branch:'cards' }; if(sha) putBody.sha=sha;
       await api(`/contents/cards/custom-${ED.num}.jpg`, { method:'PUT', body:JSON.stringify(putBody) });
     }
-    const inputs={ issue_number:String(ED.num) }; if(hlChanged) inputs.headline=newHL; if(newTag) inputs.card_tag=newTag;
+    const inputs={ issue_number:String(ED.num) }; if(hlChanged) inputs.headline=newHL; if(newTag) inputs.card_tag=newTag; if(newFS) inputs.font_scale=newFS;
     await api('/actions/workflows/recard.yml/dispatches', { method:'POST', body:JSON.stringify({ ref:'main', inputs }) });
     if (ED.fname) delete S.imgUrls[ED.fname];
     toast('✨ কার্ড আপডেট শুরু হয়েছে! ৩০–৪৫ সেকেন্ড পর রিফ্রেশ করুন।', 4000); closeEditor(); setTimeout(loadRuns, 2500);
